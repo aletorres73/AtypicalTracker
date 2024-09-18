@@ -5,12 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -21,17 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,21 +37,17 @@ import com.example.atypicaltracker.ui.theme.common.LoadingIndicator
 @Composable
 fun StockScreen() {
     val vm: StockViewModel = viewModel()
-    Screen(
-    ) {
+    Screen {
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = {
-                        Row(
-                            verticalAlignment = Alignment.Bottom,
-                        ) {
-                            Text(
-                                text = "ATYPICAL: We walk Different",
-                                style = styleText()
-                            )
-                        }
+                        Text(
+                            text = "ATYPICAL: We walk Different",
+                            color = Color.LightGray,
+                            fontSize = 18.sp
+                        )
                     },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(DarkGreen)
@@ -94,7 +82,9 @@ fun StockItem(stock: Stock /*onStockClick: () -> Unit*/) {
                 model = ,
                 contentDescription =
             )*/
-        } else { LocalImage() }
+        } else {
+            LocalImage()
+        }
         Text(
             text = stock.name,
             style = MaterialTheme.typography.bodySmall,
@@ -137,18 +127,7 @@ fun LocalImage() {
 }
 
 @Composable
-private fun styleText() = TextStyle(
-    color = Color.LightGray,
-    fontSize = 18.sp
-    /*    shadow = Shadow(
-            color = Color.Gray,
-            offset = Offset(10f, 15f),
-            blurRadius = 8f
-        )*/
-)
-
-@Composable
-@Preview
+//@Preview
 fun ImagePreview() {
     LocalImage()
 }
@@ -163,19 +142,11 @@ fun StockScreenPreview() {
             topBar = {
                 TopAppBar(
                     title = {
-                        Row(
-                            verticalAlignment = Alignment.Bottom,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = styleText()
-                            )
-                            Spacer(modifier = Modifier.size(10.dp))
-                            Text(
-                                text = "We walk different",
-                                style = styleText()
-                            )
-                        }
+                        Text(
+                            text = "ATYPICAL: We walk Different",
+                            color = Color.LightGray,
+                            fontSize = 18.sp
+                        )
                     },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(DarkGreen)
@@ -185,15 +156,18 @@ fun StockScreenPreview() {
             containerColor = MaterialTheme.colorScheme.secondary
         ) { padding ->
             LoadingIndicator(enabled = false)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(120.dp),
-                contentPadding = PaddingValues(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(padding)
-            ) {
+            Column {
 
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(120.dp),
+                    contentPadding = PaddingValues(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(padding)
+                ) {
+
+                }
             }
         }
-    }
-}*/
+    }*/
+
 
