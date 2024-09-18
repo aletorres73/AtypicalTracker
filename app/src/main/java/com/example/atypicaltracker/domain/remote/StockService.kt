@@ -1,11 +1,8 @@
 package com.example.atypicaltracker.domain.remote
 
 import android.util.Log
-import androidx.compose.animation.core.snap
-import com.example.atypicaltracker.data.model.Stock
 import com.example.atypicaltracker.data.remote.RemoteResult
 import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.firestore.toObject
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -22,7 +19,7 @@ class StockService @Inject constructor() {
 
     suspend fun getCollections(): List<RemoteResult> {
         return try {
-             db
+             val data = db
                 .collection(COLLECTION_STOCK)
                 .get()
                 .await()
@@ -30,6 +27,8 @@ class StockService @Inject constructor() {
                 .mapNotNull { documentSnapshot ->
                     documentSnapshot.toObject(RemoteResult::class.java)
                 }
+            Log.i("Firestore", "Data from firestore: $data" )
+            data
         } catch (e: Exception) {
             Log.e("Firestore", "firestore getCollections: ", e)
             emptyList()

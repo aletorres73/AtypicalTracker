@@ -19,9 +19,9 @@ class StockViewModel @Inject constructor(private val repository: StockRepository
 
     init {
         viewModelScope.launch{
-            state = UiState(loading = false)
+            state = UiState(loading = true)
             state = UiState(
-                loading = true,
+                loading = false,
                 stock = repository.fetchStock()
             )
         }

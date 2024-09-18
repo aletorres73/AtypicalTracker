@@ -10,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun Screen(modifier: Modifier = Modifier, content: @Composable () -> Unit){
+fun Screen(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+){
 
     val isDarkMode = isSystemInDarkTheme()
     val colorScheme =  if(isDarkMode) darkColorScheme() else lightColorScheme()
@@ -18,7 +21,7 @@ fun Screen(modifier: Modifier = Modifier, content: @Composable () -> Unit){
     MaterialTheme(colorScheme){
         Surface(
             modifier= modifier.fillMaxSize(),
-            content= content
+            content= content,
         )
     }
 }

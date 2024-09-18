@@ -5,5 +5,6 @@ data class Stock (
     val name: String,
     val color: String,
     val production: Int,
-    val stock: Int
+    val stock: Int,
+    val image: String
 )

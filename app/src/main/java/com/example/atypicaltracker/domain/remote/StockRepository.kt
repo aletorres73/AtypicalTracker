@@ -6,7 +6,7 @@ import javax.inject.Inject
 
 class StockRepository @Inject constructor(private val db: StockService) {
     suspend fun fetchStock(): List<Stock> {
-        return db.getCollections().map { it.toStockModel() }
+        return db.getCollections().map { it.toStockModel() }.sortedBy { it.id }
     }
 }
 
@@ -15,5 +15,6 @@ private fun RemoteResult.toStockModel() = Stock(
     name = product,
     color = color,
     production = production,
-    stock = stock
+    stock = stock,
+    image = image ?: ""
 )
