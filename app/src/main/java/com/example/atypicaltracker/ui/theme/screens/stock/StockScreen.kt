@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.theme.screens.stock
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -53,12 +56,7 @@ fun StockScreen() {
                             verticalAlignment = Alignment.Bottom,
                         ) {
                             Text(
-                                text = "ATYPICAL: ",
-                                style = styleText()
-                            )
-                            Spacer(modifier = Modifier.size(10.dp))
-                            Text(
-                                text = "We walk different",
+                                text = "ATYPICAL: We walk Different",
                                 style = styleText()
                             )
                         }
@@ -124,6 +122,37 @@ fun StockItem(stock: Stock /*onStockClick: () -> Unit*/) {
     }
 }
 
+@Composable
+fun LocalImage() {
+    Image(
+        painter = painterResource(id = R.drawable.empyt_image),
+        contentDescription = "Empty Image",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .fillMaxSize()
+            .aspectRatio(10 / 10f)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .border(3.5.dp, DarkGreen)
+    )
+}
+
+@Composable
+private fun styleText() = TextStyle(
+    color = Color.LightGray,
+    fontSize = 18.sp
+    /*    shadow = Shadow(
+            color = Color.Gray,
+            offset = Offset(10f, 15f),
+            blurRadius = 8f
+        )*/
+)
+
+@Composable
+@Preview
+fun ImagePreview() {
+    LocalImage()
+}
+
 /*@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview(showBackground = true)
@@ -167,33 +196,4 @@ fun StockScreenPreview() {
         }
     }
 }*/
-@Composable
-fun LocalImage() {
-    Image(
-        painter = painterResource(id = R.drawable.empyt_image),
-        contentDescription = "Empty Image",
-        contentScale = ContentScale.Inside,
-        modifier = Modifier
-            .fillMaxSize()
-            .aspectRatio(10 / 10f)
-            .clip(MaterialTheme.shapes.small)
-    )
-}
-
-@Composable
-private fun styleText() = TextStyle(
-    color = Color.LightGray,
-    fontSize = 18.sp
-    /*    shadow = Shadow(
-            color = Color.Gray,
-            offset = Offset(10f, 15f),
-            blurRadius = 8f
-        )*/
-)
-
-@Composable
-@Preview
-fun ImagePreview() {
-    LocalImage()
-}
 
