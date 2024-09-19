@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -81,9 +82,19 @@ fun StockScreen() {
                     ) {
                         SearchbarTopBar(
                             query = query,
-                            onQueryChange = { newQuery -> query = newQuery },
-                            onSearch = { /* Lógica de búsqueda */ },
-                            onClose = { isSearchBarVisible = false },
+                            onQueryChange = { newQuery ->
+                                query = newQuery
+                                vm.filterList(newQuery)
+                            },
+                            onCleanQuery = {
+                                query = TextFieldValue("")
+                                vm.filterList(query)
+                            },
+                            onClose = {
+                                isSearchBarVisible = false
+                                query = TextFieldValue("")
+                                vm.getCompleteList()
+                            },
                             focusRequester = focusRequester
                         )
                         LaunchedEffect(Unit) {
@@ -121,11 +132,12 @@ fun StockScreen() {
         }
     }
 }
+
 @Composable
 fun SearchbarTopBar(
     query: TextFieldValue,
     onQueryChange: (TextFieldValue) -> Unit,
-    onSearch: () -> Unit,
+    onCleanQuery: () -> Unit,
     onClose: () -> Unit,
     focusRequester: FocusRequester
 ) {
@@ -142,21 +154,24 @@ fun SearchbarTopBar(
                 .padding(8.dp)
                 .background(DarkGreen)
                 .focusRequester(focusRequester),
-            placeholder = { Text(text = "Buscar...", fontSize = 14.sp) },
+            placeholder = { Text(text = "Buscar por artículo...", fontSize = 14.sp) },
             singleLine = true,
             shape = RoundedCornerShape(4.dp),
             colors = TextFieldDefaults.colors(
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
             ),
-            /*            trailingIcon = {
-                            IconButton(onClick = onSearch) {
-                                Icon(imageVector = Icons.Default.Search, contentDescription = "Buscar")
-                            }
-                        },*/
+            trailingIcon = {
+                IconButton(onClick = onCleanQuery) {
+                    Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear query")
+                }
+            },
             leadingIcon = {
                 IconButton(onClick = onClose) {
-                    Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Cerrar")
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back to TopBar"
+                    )
                 }
             },
         )

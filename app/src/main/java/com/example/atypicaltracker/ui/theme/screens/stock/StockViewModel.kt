@@ -3,6 +3,7 @@ package com.example.atypicaltracker.ui.theme.screens.stock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.model.Stock
@@ -12,23 +13,60 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StockViewModel @Inject constructor(private val repository: StockRepository): ViewModel() {
+class StockViewModel @Inject constructor(private val repository: StockRepository) : ViewModel() {
 
     var state by mutableStateOf(UiState())
         private set
 
-    init {
-        viewModelScope.launch{
-            state = UiState(loading = true)
-            state = UiState(
-                loading = false,
-                stock = repository.fetchStock()
-            )
-        }
-    }
+    private var data by mutableStateOf(Data())
 
     data class UiState(
         val loading: Boolean = false,
         val stock: List<Stock> = emptyList()
     )
+
+    data class Data(
+        val dataList: List<Stock> = emptyList()
+    )
+
+    init {
+        viewModelScope.launch {
+            state = UiState(loading = true)
+            data = Data(dataList = repository.fetchStock())
+            state = if (data.dataList.isNotEmpty()) {
+                UiState(
+                    loading = false,
+                    stock = data.dataList
+                )
+            } else {
+                UiState(loading = true)
+            }
+        }
+    }
+
+    fun filterList(query: TextFieldValue) {
+        if (query.text.isNotEmpty()) {
+            state = UiState(loading = true)
+            val listAux = data.dataList
+                .filter { it.name.lowercase().contains(query.text.lowercase()) }
+            state = UiState(
+                loading = false,
+                stock = listAux
+            )
+        } else{
+            state = UiState(
+                loading = false,
+                stock = data.dataList
+            )
+        }
+    }
+
+    fun getCompleteList(){
+        state = UiState(loading = true)
+        state = UiState(
+            loading = false,
+            stock = data.dataList
+        )
+    }
 }
+
