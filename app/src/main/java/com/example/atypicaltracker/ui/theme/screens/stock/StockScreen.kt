@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.data.model.Stock
+import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.ui.theme.DarkGreen
 import com.example.atypicaltracker.ui.theme.Screen
 import com.example.atypicaltracker.ui.theme.common.LoadingIndicator
@@ -124,7 +125,7 @@ fun StockScreen() {
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(padding)
             ) {
-                items(state.stock, key = { it.id }) {
+                items(state.stock, key = { it.name }) {
                     StockItem(stock = it)
                 }
             }
@@ -220,24 +221,6 @@ fun StockItem(stock: Stock /*onStockClick: () -> Unit*/) {
         }
         Text(
             text = stock.name,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            modifier = Modifier.padding(8.dp)
-        )
-        Text(
-            text = stock.color,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            modifier = Modifier.padding(8.dp)
-        )
-        Text(
-            text = "Stock: ${stock.stock}",
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 2,
-            modifier = Modifier.padding(8.dp)
-        )
-        Text(
-            text = "En producción: ${stock.production}",
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
             modifier = Modifier.padding(8.dp)

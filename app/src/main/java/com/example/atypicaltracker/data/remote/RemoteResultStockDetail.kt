@@ -1,10 +1,8 @@
 package com.example.atypicaltracker.data.remote
 
 import com.google.firebase.firestore.PropertyName
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-data class RemoteResult(
+data class RemoteResultStockDetail(
     @get:PropertyName("ID")
     @set:PropertyName("ID")
     var stockId: String = "",
@@ -22,5 +20,9 @@ data class RemoteResult(
     var stock: Int = 0,
     @get: PropertyName("IMAGEN")
     @set: PropertyName("IMAGEN")
-    var image: String? = ""
+    var image: String? = "",
+    @get: PropertyName("POR DESPACHAR")
+    @set: PropertyName("POR DESPACHAR")
+    var notDispatched: Int = 0
+
 )
