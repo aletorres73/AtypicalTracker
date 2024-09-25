@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.theme.screens.stock
+package com.example.atypicaltracker.ui.screens.stock
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -61,7 +61,7 @@ import com.example.atypicaltracker.data.model.Stock
 import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.ui.theme.DarkGreen
 import com.example.atypicaltracker.ui.theme.Screen
-import com.example.atypicaltracker.ui.theme.common.LoadingIndicator
+import com.example.atypicaltracker.common.LoadingIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

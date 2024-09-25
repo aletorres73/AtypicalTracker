@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
-import com.example.atypicaltracker.ui.theme.screens.stock.StockScreen
+import com.example.atypicaltracker.ui.screens.stock.StockScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

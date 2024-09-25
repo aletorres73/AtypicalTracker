@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.theme.screens.stock
+package com.example.atypicaltracker.ui.screens.stock
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.atypicaltracker.data.model.Stock
 import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.domain.remote.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StockDetailViewModel @Inject constructor(private val repository: StockRepository) : ViewModel() {
+class StockViewModel @Inject constructor(private val repository: StockRepository) : ViewModel() {
 
     var state by mutableStateOf(UiState())
         private set
@@ -22,17 +23,17 @@ class StockDetailViewModel @Inject constructor(private val repository: StockRepo
 
     data class UiState(
         val loading: Boolean = false,
-        val stock: List<StockDetail> = emptyList()
+        val stock: List<Stock> = emptyList()
     )
 
     data class Data(
-        val dataList: List<StockDetail> = emptyList()
+        val dataList: List<Stock> = emptyList()
     )
 
     init {
         viewModelScope.launch {
             state = UiState(loading = true)
-            data = Data(dataList = repository.fetchStockDetail())
+            data = Data(dataList = repository.fetchStock())
             state = if (data.dataList.isNotEmpty()) {
                 UiState(
                     loading = false,
