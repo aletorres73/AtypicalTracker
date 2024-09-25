@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.data.model.Stock
@@ -65,8 +67,11 @@ import com.example.atypicaltracker.common.LoadingIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StockScreen() {
-    val vm: StockViewModel = viewModel()
+fun StockScreen(
+    onStockClick: (Stock) -> Unit,
+    vm: StockViewModel = hiltViewModel()
+) {
+
     var query by remember { mutableStateOf(TextFieldValue("")) }
     var isSearchBarVisible by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -126,7 +131,10 @@ fun StockScreen() {
                 modifier = Modifier.padding(padding)
             ) {
                 items(state.stock, key = { it.name }) {
-                    StockItem(stock = it)
+                    StockItem(
+                        stock = it,
+                        onStockClick = { onStockClick(it) }
+                    )
                 }
             }
         }
@@ -207,9 +215,9 @@ fun TopAppBarStock(
 }
 
 @Composable
-fun StockItem(stock: Stock /*onStockClick: () -> Unit*/) {
+fun StockItem(stock: Stock, onStockClick: () -> Unit) {
     Column(
-        /*modifier = Modifier.clickable(onClick = onStockClick)*/
+        modifier = Modifier.clickable(onClick = onStockClick)
     ) {
         if (stock.image.isNotEmpty()) {
             /*AsyncImage(
