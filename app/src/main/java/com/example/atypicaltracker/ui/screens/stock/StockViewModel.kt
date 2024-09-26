@@ -7,7 +7,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.model.Stock
-import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.domain.remote.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch

@@ -57,13 +57,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.example.atypicaltracker.R
+import com.example.atypicaltracker.common.LoadingIndicator
 import com.example.atypicaltracker.data.model.Stock
-import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.ui.theme.DarkGreen
 import com.example.atypicaltracker.ui.theme.Screen
-import com.example.atypicaltracker.common.LoadingIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,13 +216,22 @@ fun TopAppBarStock(
 @Composable
 fun StockItem(stock: Stock, onStockClick: () -> Unit) {
     Column(
-        modifier = Modifier.clickable(onClick = onStockClick)
+        modifier = Modifier.clickable(onClick = onStockClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
         if (stock.image.isNotEmpty()) {
-            /*AsyncImage(
-                model = ,
-                contentDescription =
-            )*/
+            val imageUrl = "https://drive.google.com/uc?export=download&id=${stock.image}"
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .aspectRatio(10 / 10f)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .border(3.5.dp, DarkGreen)
+            )
         } else {
             LocalImage()
         }
@@ -231,7 +239,7 @@ fun StockItem(stock: Stock, onStockClick: () -> Unit) {
             text = stock.name,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
-            modifier = Modifier.padding(8.dp)
+            modifier = Modifier.padding(8.dp),
         )
     }
 }

@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.atypicaltracker.ui.navigation.Navigation
 import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
-import com.example.atypicaltracker.ui.screens.stock.StockScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
