@@ -24,10 +24,10 @@ fun Navigation(){
             route= "details/{stockName}",
             arguments= listOf(navArgument("stockName"){ type = NavType.StringType})
         ) {backStackEntry ->
-            val stockName = backStackEntry.arguments?.getString("stockName")
+            val stockName = requireNotNull(backStackEntry.arguments?.getString("stockName"))
             StockDetailScreen(
-                stockName= stockName!!,
-                onBack = {navController.popBackStack()}
+                stockName = stockName,
+                onBack = { navController.popBackStack() }
             )
         }
     }
