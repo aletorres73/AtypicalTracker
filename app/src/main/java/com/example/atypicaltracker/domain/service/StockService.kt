@@ -11,10 +11,11 @@ import javax.inject.Singleton
 
 @Singleton
 class StockService @Inject constructor() {
-
     companion object {
         const val COLLECTION_STOCK_DETAIL = "SincronizarStock"
         const val COLLECTION_STOCK = "Articulos"
+        const val FIELD_STOCK_NAME = "ARTICULO"
+
         val OBJECT_STOCK = RemoteResultStock::class.java
         val OBJECT_STOCK_DETAIL = RemoteResultStockDetail::class.java
     }
@@ -39,20 +40,22 @@ class StockService @Inject constructor() {
         }
     }
 
-    suspend fun getStockDetailCollection(): List<RemoteResultStockDetail> {
+    suspend fun getStockDetailCollection(nameStock: String): List<RemoteResultStockDetail> {
         return try {
+            Log.i("getStockDetailCollection", "stockName: $nameStock")
             val data = db
                 .collection(COLLECTION_STOCK_DETAIL)
+                .whereEqualTo(FIELD_STOCK_NAME, nameStock)
                 .get()
                 .await()
                 .documents
                 .mapNotNull { documentSnapshot ->
                     documentSnapshot.toObject(OBJECT_STOCK_DETAIL)
                 }
-            Log.i("Firestore", "Data from firestore: $data" )
+            Log.i("getStockDetailCollection", "Data from firestore: $data")
             data
         } catch (e: Exception) {
-            Log.e("Firestore", "firestore getCollections: ", e)
+            Log.e("getStockDetailCollection", "firestore getCollections: ", e)
             emptyList()
         }
     }

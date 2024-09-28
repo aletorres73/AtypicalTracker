@@ -44,6 +44,10 @@ class StockViewModel @Inject constructor(private val repository: StockRepository
         }
     }
 
+    fun saveStockName(key: String) {
+        repository.saveStockName(key)
+    }
+
     fun filterList(query: TextFieldValue) {
         if (query.text.isNotEmpty()) {
             state = UiState(loading = true)

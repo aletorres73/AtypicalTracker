@@ -15,7 +15,7 @@ fun Navigation() {
         composable<NavStock> {
             StockScreen(
                 onStockClick = { stock ->
-                    navController.navigate(NavStockDetail(stock.name))
+                    navController.navigate(NavStockDetail(stock.name/*, stockPrice*/))
                 }
             )
         }
@@ -24,6 +24,7 @@ fun Navigation() {
             val stockDetail = backStackEntry.toRoute<NavStockDetail>()
             StockDetailScreen(
                 stockName = stockDetail.stockName,
+                /*stockPrice = stockDetail.stockPrice*/
                 onBack = { navController.popBackStack(/*route = NavStock, inclusive = true*/) }
             )
         }

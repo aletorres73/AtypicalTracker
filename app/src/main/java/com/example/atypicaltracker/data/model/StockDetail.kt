@@ -6,5 +6,6 @@ data class StockDetail (
     val color: String,
     val production: Int,
     val stock: Int,
-    val image: String
+    val image: String,
+    val notDispatched: Int
 )
