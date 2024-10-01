@@ -7,3 +7,6 @@ object NavStock
 
 @Serializable
 data class NavStockDetail(val stockName: String)
+
+@Serializable
+object NavLogin

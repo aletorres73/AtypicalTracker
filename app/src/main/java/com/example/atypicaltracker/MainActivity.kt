@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             EnableTransparentStatusBar()
             AtypicalTrackerTheme {
-                Navigation()
+                Navigation(activity = this)
             }
         }
     }
