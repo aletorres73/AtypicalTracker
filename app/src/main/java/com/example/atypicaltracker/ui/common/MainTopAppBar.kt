@@ -2,6 +2,7 @@ package com.example.atypicaltracker.ui.common
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,7 +25,8 @@ fun MainTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onBack: () -> Unit = {},
     isNavigationOn: Boolean = false,
-    onSearchIconClick: () -> Unit = {}
+    onSearchIconClick: () -> Unit = {},
+    onSignOutUser: () -> Unit = {}
 ) {
     TopAppBar(
         title = {
@@ -42,6 +44,13 @@ fun MainTopAppBar(
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = stringResource(R.string.iconContentSearch),
+                        tint = Color.LightGray
+                    )
+                }
+                IconButton(onClick = onSignOutUser) {
+                    Icon(
+                        imageVector = Icons.Default.Logout,
+                        contentDescription = "SignOut",
                         tint = Color.LightGray
                     )
                 }

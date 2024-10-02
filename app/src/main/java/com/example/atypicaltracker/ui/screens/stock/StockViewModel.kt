@@ -7,13 +7,17 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.model.Stock
+import com.example.atypicaltracker.domain.remote.AuthenticationRepository
 import com.example.atypicaltracker.domain.remote.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StockViewModel @Inject constructor(private val repository: StockRepository) : ViewModel() {
+class StockViewModel @Inject constructor(
+    private val repository: StockRepository,
+    private val authRepository: AuthenticationRepository
+) : ViewModel() {
 
     var state by mutableStateOf(UiState())
         private set
@@ -45,19 +49,31 @@ class StockViewModel @Inject constructor(private val repository: StockRepository
     }
 
     fun saveStockName(key: String) {
-        repository.saveStockName(key)
+        viewModelScope.launch { repository.saveStockName(key) }
     }
 
     fun filterList(query: TextFieldValue) {
-        if (query.text.isNotEmpty()) {
+        viewModelScope.launch {
+            if (query.text.isNotEmpty()) {
+                state = UiState(loading = true)
+                val listAux = data.dataList
+                    .filter { it.name.lowercase().contains(query.text.lowercase()) }
+                state = UiState(
+                    loading = false,
+                    stock = listAux
+                )
+            } else {
+                state = UiState(
+                    loading = false,
+                    stock = data.dataList
+                )
+            }
+        }
+    }
+
+    fun getCompleteList() {
+        viewModelScope.launch {
             state = UiState(loading = true)
-            val listAux = data.dataList
-                .filter { it.name.lowercase().contains(query.text.lowercase()) }
-            state = UiState(
-                loading = false,
-                stock = listAux
-            )
-        } else{
             state = UiState(
                 loading = false,
                 stock = data.dataList
@@ -65,12 +81,10 @@ class StockViewModel @Inject constructor(private val repository: StockRepository
         }
     }
 
-    fun getCompleteList(){
-        state = UiState(loading = true)
-        state = UiState(
-            loading = false,
-            stock = data.dataList
-        )
+    fun signOut() {
+        viewModelScope.launch {
+            authRepository.signOutUser()
+        }
     }
 }
 

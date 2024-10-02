@@ -14,7 +14,6 @@ fun Screen(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ){
-
     val isDarkMode = isSystemInDarkTheme()
     val colorScheme =  if(isDarkMode) darkColorScheme() else lightColorScheme()
 

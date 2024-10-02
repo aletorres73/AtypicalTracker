@@ -22,7 +22,8 @@ import com.example.atypicaltracker.ui.theme.Screen
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit = {},
+    onLoginClickOk: () -> Unit,
+    onLoginClickFail: () -> Unit,
     vm: LoginViewModel
 ) {
     Screen {
@@ -52,7 +53,8 @@ fun LoginScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    onLoginClick = onLoginClick,
+                    onLoginClickOk = onLoginClickOk,
+                    onLoginClickFail = onLoginClickFail,
                     vm = vm
                 )
                 Spacer(modifier = Modifier.weight(1f))

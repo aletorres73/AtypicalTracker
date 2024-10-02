@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.data.model.Stock
+import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.theme.Screen
@@ -40,14 +43,16 @@ import com.example.atypicaltracker.ui.theme.Screen
 @Composable
 fun StockScreen(
     onStockClick: (Stock) -> Unit,
+    onLogOutConfirm: () -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
-
     var query by remember { mutableStateOf(TextFieldValue("")) }
     var isSearchBarVisible by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     Screen {
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+        var showDialog by remember { mutableStateOf(false) }
+
         Scaffold(
             topBar = {
                 Box(modifier = Modifier.height(100.dp)) {
@@ -86,6 +91,7 @@ fun StockScreen(
                             title = stringResource(id = R.string.TitleStockScreen),
                             scrollBehavior = scrollBehavior,
                             onSearchIconClick = { isSearchBarVisible = true },
+                            onSignOutUser = { showDialog = true }
                         )
                     }
                 }
@@ -94,6 +100,18 @@ fun StockScreen(
             containerColor = MaterialTheme.colorScheme.secondary
         ) { padding ->
             val state = vm.state
+
+            if (showDialog) AlertDialogCommon(
+                dialogTitle = "Cerrar Sesión",
+                dialogText = "¿Desea salir de Atypical Tracker?",
+                onDismissRequest = { showDialog = false },
+                onConfirmation = {
+                    vm.signOut()
+                    onLogOutConfirm()
+                    showDialog = false
+                },
+                icon = Icons.Default.Logout
+            )
 
             LoadingIndicator(enabled = state.loading)
             LazyVerticalGrid(
@@ -115,5 +133,3 @@ fun StockScreen(
         }
     }
 }
-
-

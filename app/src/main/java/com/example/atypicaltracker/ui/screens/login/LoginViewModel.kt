@@ -16,32 +16,45 @@ class LoginViewModel @Inject constructor(private val authRepository: Authenticat
     var state by mutableStateOf(UiState())
         private set
 
-    var user by mutableStateOf(DataUser())
-        private set
-
     data class UiState(
         val loading: Boolean = false,
-    )
-
-    data class DataUser(
-        var email: String = "",
-        var password: String = "",
-        var isLogged: Boolean = false
+        val isLogged: Boolean = false
     )
 
     init {
         viewModelScope.launch {
             state = UiState(loading = true)
-            user = DataUser(isLogged = authRepository.getCurrentUser())
-            state = UiState(loading = false)
+            state = if (getCurrentUser()) {
+                UiState(
+                    loading = false,
+                    isLogged = true
+                )
+            } else {
+                UiState(
+                    loading = false,
+                    isLogged = false
+                )
+            }
         }
     }
 
-    fun getUserData(email: String, password: String) {
+    private fun getCurrentUser(): Boolean {
+        return authRepository.getCurrentUser()
+    }
+
+    fun getUserData(
+        email: String,
+        password: String,
+        onResult: (Boolean) -> Unit
+    ) {
         viewModelScope.launch {
-            user.email = email
-            user.password = password
-            user.isLogged = authRepository.logUser(email, password)
+            state = UiState(loading = true)
+            val isLogged = authRepository.logUser(email, password)
+            state = UiState(
+                loading = false,
+                isLogged = isLogged
+            )
+            onResult(isLogged)
         }
     }
 }

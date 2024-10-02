@@ -29,11 +29,13 @@ import com.example.atypicaltracker.ui.theme.DarkGreen
 fun GetLoginData(
     vm: LoginViewModel,
     modifier: Modifier = Modifier,
-    onLoginClick: () -> Unit,
+    onLoginClickOk: () -> Unit,
+    onLoginClickFail: () -> Unit
 ) {
     var password by rememberSaveable { mutableStateOf("") }
     var passwordHidden by rememberSaveable { mutableStateOf(true) }
     var email by rememberSaveable { mutableStateOf("") }
+
 
     TextField(
         value = email,
@@ -65,8 +67,13 @@ fun GetLoginData(
 
     Button(
         onClick = {
-            vm.getUserData(email, password)
-            onLoginClick()
+            vm.getUserData(email, password) { isLogged ->
+                if (isLogged)
+                    onLoginClickOk()
+                else
+                    onLoginClickFail()
+
+            }
         },
         modifier = Modifier
             .fillMaxWidth()
