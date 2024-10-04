@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.data.model.StockDetail
 
@@ -79,7 +78,7 @@ fun StockInfoTitle(text: String = String()) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = Color.LightGray
+//        color = Color.LightGray
     )
 }
 
@@ -88,6 +87,6 @@ fun StockInfoValue(text: String = String()) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = Color.LightGray
+//        color = Color.LightGray
     )
 }

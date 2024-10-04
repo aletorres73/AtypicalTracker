@@ -6,7 +6,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 
 @Composable
 fun LoadingIndicator(enabled: Boolean, modifier: Modifier = Modifier) {
@@ -16,7 +15,7 @@ fun LoadingIndicator(enabled: Boolean, modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator(
-                color = Color.LightGray
+//                color = Color.LightGray
             )
         }
     }

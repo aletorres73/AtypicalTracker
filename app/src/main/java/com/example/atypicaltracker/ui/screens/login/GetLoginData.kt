@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.atypicaltracker.ui.theme.DarkGreen
 
 @Composable
 fun GetLoginData(
@@ -78,7 +76,7 @@ fun GetLoginData(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        colors = ButtonDefaults.buttonColors(DarkGreen)
+//        colors = ButtonDefaults.buttonColors(DarkGreen)
     ) {
         Text(text = "Ingresar")
     }

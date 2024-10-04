@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            EnableTransparentStatusBar()
+//            EnableTransparentStatusBar()
             AtypicalTrackerTheme {
                 Navigation(activity = this)
             }
