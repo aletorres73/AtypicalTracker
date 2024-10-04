@@ -29,26 +29,22 @@ fun MainTopAppBar(
         title = {
             Text(
                 text = title,
-//                color = Color.LightGray,
                 fontSize = 18.sp
             )
         },
         scrollBehavior = scrollBehavior,
-//        colors = TopAppBarDefaults.topAppBarColors(DarkGreen),
         actions = {
             if (!isNavigationOn) {
                 IconButton(onClick = onSearchIconClick) {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = stringResource(R.string.iconContentSearch),
-//                        tint = Color.LightGray
                     )
                 }
                 IconButton(onClick = onSignOutUser) {
                     Icon(
                         imageVector = Icons.Default.Logout,
                         contentDescription = "SignOut",
-//                        tint = Color.LightGray
                     )
                 }
             }
@@ -59,7 +55,6 @@ fun MainTopAppBar(
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = stringResource(R.string.iconContentBack),
-//                        tint = Color.LightGray
                     )
                 }
             }

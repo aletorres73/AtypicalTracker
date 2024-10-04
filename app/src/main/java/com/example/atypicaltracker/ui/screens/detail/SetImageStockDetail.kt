@@ -13,11 +13,11 @@ import com.example.atypicaltracker.ui.common.LocalImage
 @Composable
 fun SetImageStockDetail(image: String) {
     if (image.isNotEmpty()) {
-        val imageUrl = "https://drive.google.com/uc?export=download&id=$image"
+//        val imageUrl = "https://drive.google.com/uc?export=download&id=$image"
         AsyncImage(
-            model = imageUrl,
+            model = image,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
                 .aspectRatio(16f / 9f)

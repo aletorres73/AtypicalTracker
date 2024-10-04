@@ -25,7 +25,7 @@ fun StockDetailItem(stock: StockDetail /*onStockClick: () -> Unit*/) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             StockInfo(
