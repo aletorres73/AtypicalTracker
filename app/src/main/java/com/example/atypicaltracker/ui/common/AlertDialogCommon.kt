@@ -11,8 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.example.atypicaltracker.ui.theme.DarkGreen
+import com.example.atypicaltracker.R
 
 @Composable
 fun AlertDialogCommon(
@@ -27,7 +28,6 @@ fun AlertDialogCommon(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = DarkGreen
             )
         },
         title = {
@@ -48,7 +48,7 @@ fun AlertDialogCommon(
                 onClick = { onConfirmation() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text("Aceptar", color = DarkGreen)
+                Text(stringResource(R.string.alertDialogConfirm))
             }
         },
         dismissButton = {
@@ -56,7 +56,7 @@ fun AlertDialogCommon(
                 onClick = { onDismissRequest() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text("Cancelar", color = DarkGreen)
+                Text(stringResource(R.string.alertDialogDismiss))
             }
         }
     )

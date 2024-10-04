@@ -3,4 +3,6 @@
     <string name="TitleStockScreen">ATYPICAL: We walk Different</string>
     <string name="iconContentSearch">Search</string>
     <string name="iconContentBack">Back</string>
+    <string name="alertDialogDismiss">Cancelar</string>
+    <string name="alertDialogConfirm">Aceptar</string>
 </resources>
