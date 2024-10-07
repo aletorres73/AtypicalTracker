@@ -30,14 +30,15 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun EnableTransparentStatusBar() {
-        val view= LocalView.current
+        val view = LocalView.current
         val darkMode = isSystemInDarkTheme()
-        if(!view.isInEditMode){
+        if (!view.isInEditMode) {
             val window = (view.context as Activity).window
             window.statusBarColor = Color.Transparent.toArgb()
             window.navigationBarColor = Color.Transparent.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkMode
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkMode
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars =
+                !darkMode
         }
     }
 }

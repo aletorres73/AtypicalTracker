@@ -56,7 +56,7 @@ fun StockScreen(
         Scaffold(
             topBar = {
                 Box(
-                    modifier = Modifier.height(106.dp),
+                    modifier = Modifier.height(80.dp),
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     AnimatedVisibility(
