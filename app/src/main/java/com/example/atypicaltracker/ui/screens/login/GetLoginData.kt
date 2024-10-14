@@ -34,14 +34,14 @@ fun GetLoginData(
     var passwordHidden by rememberSaveable { mutableStateOf(true) }
     var email by rememberSaveable { mutableStateOf("") }
 
-
     TextField(
         value = email,
         onValueChange = { email = it },
         label = { Text(text = "Email") },
         singleLine = true,
         modifier = modifier,
-        trailingIcon = { Icon(Icons.Filled.Email, contentDescription = "Email") }
+        trailingIcon = { Icon(Icons.Filled.Email, contentDescription = "Email") },
+//        colors = TextFieldDefaults.colors(focusedTextColor = LightGreen100)
     )
 
     TextField(
@@ -49,8 +49,7 @@ fun GetLoginData(
         onValueChange = { password = it },
         singleLine = true,
         label = { Text("Contraseña") },
-        visualTransformation =
-        if (passwordHidden) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (passwordHidden) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
             IconButton(onClick = { passwordHidden = !passwordHidden }) {
@@ -60,7 +59,8 @@ fun GetLoginData(
                 Icon(imageVector = visibilityIcon, contentDescription = description)
             }
         },
-        modifier = modifier
+        modifier = modifier,
+//        colors = TextFieldDefaults.colors(focusedTextColor = LightGreen100)
     )
 
     Button(
@@ -70,13 +70,11 @@ fun GetLoginData(
                     onLoginClickOk()
                 else
                     onLoginClickFail()
-
             }
         },
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-//        colors = ButtonDefaults.buttonColors(DarkGreen)
     ) {
         Text(text = "Ingresar")
     }

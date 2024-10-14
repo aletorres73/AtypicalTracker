@@ -2,6 +2,7 @@ package com.example.atypicaltracker.ui.screens.detail
 
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +20,7 @@ fun SetImageStockDetail(image: String) {
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .fillMaxSize()
+                .wrapContentSize()
                 .aspectRatio(16f / 9f)
                 .clip(MaterialTheme.shapes.extraSmall)
         )

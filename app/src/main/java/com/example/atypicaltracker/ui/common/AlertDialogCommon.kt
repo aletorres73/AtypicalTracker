@@ -10,11 +10,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.R
+import com.example.atypicaltracker.ui.theme.LightGreen50
 
 @Composable
 fun AlertDialogCommon(
@@ -29,6 +29,7 @@ fun AlertDialogCommon(
             Icon(
                 icon,
                 contentDescription = null,
+                tint = LightGreen50
             )
         },
         title = {
@@ -41,7 +42,7 @@ fun AlertDialogCommon(
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
-            ) { Text(text = dialogText) }
+            ) { Text(text = dialogText /*color = LightGreen50*/) }
         },
         onDismissRequest = { onDismissRequest() },
         confirmButton = {
@@ -49,7 +50,7 @@ fun AlertDialogCommon(
                 onClick = { onConfirmation() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text(stringResource(R.string.alertDialogConfirm), color = Color.LightGray)
+                Text(stringResource(R.string.alertDialogConfirm) /*color = Color.LightGray*/)
             }
         },
         dismissButton = {
@@ -57,7 +58,7 @@ fun AlertDialogCommon(
                 onClick = { onDismissRequest() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text(stringResource(R.string.alertDialogDismiss), color = Color.LightGray)
+                Text(stringResource(R.string.alertDialogDismiss) /*color = Color.LightGray*/)
             }
         }
     )

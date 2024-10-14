@@ -1,48 +1,85 @@
 package com.example.atypicaltracker.ui.screens.detail
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.data.model.StockDetail
+import com.example.atypicaltracker.ui.theme.DarkGreen100
+import com.example.atypicaltracker.ui.theme.LightGreen200
+import com.example.atypicaltracker.ui.theme.LightGreen25
 
 @Composable
 fun StockDetailItem(stock: StockDetail /*onStockClick: () -> Unit*/) {
-    Column(
-//        modifier = Modifier.clickable(onClick = onStockClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val brush = Brush.verticalGradient(
+        /*colors = listOf(
+            DarkGreen100, LightGreen300,
+        )*/
+        colors = listOf(
+            LightGreen200, DarkGreen100, LightGreen200
+        )
+    )
+    Card(
+        modifier = Modifier
+            .background(brush = brush)
+            .fillMaxSize()
+            .padding(
+                vertical = 2.dp,
+                horizontal = 8.dp
+            ),
     ) {
-        SetImageStockDetail(stock.image)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+//        modifier = Modifier.clickable(onClick = onStockClick),
+//            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            StockInfo(
-                stock = stock,
-                modifier = Modifier.weight(1f)
-            )
+            Box(contentAlignment = Alignment.BottomCenter) {
+                SetImageStockDetail(stock.image)
+                Box(
+                    modifier = Modifier
+                        .wrapContentHeight()
+                        .fillMaxWidth()
+                        .background(LightGreen25),
+                ) {
+                    Text(
+                        text = stock.color.uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 48.dp, vertical = 4.dp)
+                    )
+                }
+
+            }
+            Row(
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+            ) {
+                StockInfo(stock = stock)
+            }
             Button(
                 onClick = { },
-                modifier = Modifier.padding(8.dp),
-//                colors = ButtonDefaults.buttonColors()
             ) {
                 Icon(
                     imageVector = Icons.Default.ShoppingCart,
                     contentDescription = "Add order",
-//                    tint = Color.LightGray,
                 )
             }
         }
     }
 }
+

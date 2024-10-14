@@ -31,8 +31,10 @@ private fun RemoteResultStockDetail.toStockDetailModel() = StockDetail(
     color = color,
     production = production,
     stock = stock,
-    image = image ?: "",
-    notDispatched = notDispatched
+    image = image,
+    notDispatched = notDispatched,
+    price = price,
+    module = module
 )
 
 private fun RemoteResultStock.toStockModel() = Stock(

@@ -39,12 +39,14 @@ fun MainTopAppBar(
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = stringResource(R.string.iconContentSearch),
+//                        tint = LightGreen25
                     )
                 }
                 IconButton(onClick = onSignOutUser) {
                     Icon(
                         imageVector = Icons.Default.Logout,
                         contentDescription = "SignOut",
+//                        tint = LightGreen25
                     )
                 }
             }

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -14,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
+/*private val DarkColorScheme = darkColorScheme(
     primary = DarkGreen100,
     onPrimary = LightGreen100,
     inversePrimary = DarkGreen200,
@@ -24,23 +23,23 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = LightGreen100,
     surfaceVariant = DarkGreen300,
     onSurfaceVariant = LightGreen100,
-    background = LightGreen200,
-    onBackground = LightGreen50
+    background = LightGreen50,
+    onBackground = LightGreen25
 
-)
+)*/
 
 private val LightColorScheme = lightColorScheme(
     primary = DarkGreen100,
-    onPrimary = LightGreen100,
+    onPrimary = LightGreen200,
     inversePrimary = DarkGreen200,
     secondary = DarkGreen200,
     onSecondary = LightGreen200,
-    surface = DarkGreen100,
-    onSurface = LightGreen100,
-    surfaceVariant = DarkGreen300,
-    onSurfaceVariant = LightGreen100,
-    background = LightGreen200,
-    onBackground = LightGreen50
+    surface = LightGreen200,
+    onSurface = LightGreen50,
+    surfaceVariant = LightGreen300,
+    onSurfaceVariant = DarkGreen300,
+    background = LightGreen50,
+    onBackground = LightGreen25
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -52,6 +51,7 @@ private val LightColorScheme = lightColorScheme(
     onSurface = Color(0xFF1C1B1F),
     */
 )
+private val DarkColorScheme = LightColorScheme
 
 @Composable
 fun AtypicalTrackerTheme(

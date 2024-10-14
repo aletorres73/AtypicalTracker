@@ -20,9 +20,16 @@ data class RemoteResultStockDetail(
     var stock: Int = 0,
     @get: PropertyName("IMAGEN")
     @set: PropertyName("IMAGEN")
-    var image: String? = "",
+    var image: String = "",
     @get: PropertyName("POR DESPACHAR")
     @set: PropertyName("POR DESPACHAR")
-    var notDispatched: Int = 0
+    var notDispatched: Int = 0,
+    @get: PropertyName("PRECIO")
+    @set: PropertyName("PRECIO")
+    var price: Int = 0,
+    @get: PropertyName("CURVA")
+    @set: PropertyName("CURVA")
+    var module: Map<String, Int> = mapOf()
+
 
 )
