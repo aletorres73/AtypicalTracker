@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.stock
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -29,6 +30,7 @@ fun SearchbarTopBar(
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier
+            .wrapContentHeight()
             .fillMaxWidth()
             .focusRequester(focusRequester),
         placeholder = { Text(text = "Buscar por artículo...", fontSize = 14.sp) },
