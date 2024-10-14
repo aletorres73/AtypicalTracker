@@ -19,11 +19,9 @@ import com.example.atypicaltracker.data.model.StockDetail
 @Composable
 fun StockInfo(
     stock: StockDetail,
-    modifier: Modifier = Modifier,
 ) {
     val columnModifier = Modifier.padding(8.dp)
     ColumnStockInfo(
-        modifier = modifier,
         columnModifier = columnModifier,
         moduleInfo = stock.module,
         stock = stock,
@@ -32,7 +30,6 @@ fun StockInfo(
 
 @Composable
 private fun ColumnStockInfo(
-    modifier: Modifier = Modifier,
     columnModifier: Modifier = Modifier,
     stock: StockDetail,
     moduleInfo: Map<String, Int>,

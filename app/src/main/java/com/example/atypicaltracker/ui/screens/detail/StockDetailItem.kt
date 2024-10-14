@@ -21,23 +21,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.data.model.StockDetail
-import com.example.atypicaltracker.ui.theme.DarkGreen100
+import com.example.atypicaltracker.ui.theme.DetailStockWhite
 import com.example.atypicaltracker.ui.theme.LightGreen200
 import com.example.atypicaltracker.ui.theme.LightGreen25
+import com.example.atypicaltracker.ui.theme.LightGreen300
 
 @Composable
 fun StockDetailItem(stock: StockDetail /*onStockClick: () -> Unit*/) {
-    val brush = Brush.verticalGradient(
-        /*colors = listOf(
-            DarkGreen100, LightGreen300,
-        )*/
-        colors = listOf(
-            LightGreen200, DarkGreen100, LightGreen200
-        )
+    val brushCardBackground = Brush.verticalGradient(
+        colors = listOf(LightGreen200, LightGreen200, LightGreen200, LightGreen300)
     )
     Card(
         modifier = Modifier
-            .background(brush = brush)
             .fillMaxSize()
             .padding(
                 vertical = 2.dp,
@@ -46,10 +41,15 @@ fun StockDetailItem(stock: StockDetail /*onStockClick: () -> Unit*/) {
     ) {
         Column(
 //        modifier = Modifier.clickable(onClick = onStockClick),
-//            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(brush = brushCardBackground),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(contentAlignment = Alignment.BottomCenter) {
+            Box(
+                contentAlignment = Alignment.BottomStart,
+                modifier = Modifier.background(DetailStockWhite)
+            ) {
                 SetImageStockDetail(stock.image)
                 Box(
                     modifier = Modifier

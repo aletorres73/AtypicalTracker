@@ -14,4 +14,7 @@ val LightGreen300 = Color(0xFFBFC9AF)
 val LightGreen50 = Color(0xFF858C80)
 val LightGreen25 = Color(0xFFE6EDE1)
 
+//val DetailStockWhite = Color(0xFFFBFBFB)
+val DetailStockWhite = Color(0xFFF1F8E9)
+
 //dark mode
