@@ -37,6 +37,7 @@ fun StockDetailScreen(
 //            containerColor = MaterialTheme.colorScheme.secondary
         ) { padding ->
             val state = vm.state
+//            var showImageDialog by remember{ mutableStateOf(false) }
             LoadingIndicator(enabled = state.loading)
             LazyColumn(
                 modifier = Modifier
@@ -45,10 +46,9 @@ fun StockDetailScreen(
 //            verticalArrangement = Arrangement.SpaceEvenly
             ) {
                 items(state.stock, key = { it.id }) {
-                    StockDetailItem(stock = it)
+                    StockDetailItem(stock = it)/*{ showImageDialog = true}*/
                 }
             }
-
         }
     }
 }
