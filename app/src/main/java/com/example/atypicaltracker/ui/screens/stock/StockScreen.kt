@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.R
@@ -46,8 +45,8 @@ fun StockScreen(
     onLogOutConfirm: () -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
-    var query by remember { mutableStateOf(TextFieldValue("")) }
-    var isSearchBarVisible by remember { mutableStateOf(false) }
+    val query = vm.query
+    var isSearchBarVisible = vm.searchBarVisible
     val focusRequester = remember { FocusRequester() }
     Screen {
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -60,23 +59,20 @@ fun StockScreen(
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     AnimatedVisibility(
-                        visible = isSearchBarVisible,
+                        visible = isSearchBarVisible.value /*&& !vm.isQueryEmpty()*/,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
                         SearchbarTopBar(
-                            query = query,
+                            query = query.value,
                             onQueryChange = { newQuery ->
-                                query = newQuery
+                                vm.saveQuery(newQuery)
                                 vm.filterList(newQuery)
                             },
-                            onCleanQuery = {
-                                query = TextFieldValue("")
-                                vm.filterList(query)
-                            },
+                            onCleanQuery = { vm.onCleanQuery() },
                             onClose = {
-                                isSearchBarVisible = false
-                                query = TextFieldValue("")
+                                vm.onSaveSearchBarVisibility(false)
+                                vm.onCleanQuery()
                                 vm.getCompleteList()
                             },
                             focusRequester = focusRequester
@@ -86,14 +82,16 @@ fun StockScreen(
                         }
                     }
                     AnimatedVisibility(
-                        visible = !isSearchBarVisible,
+                        visible = !isSearchBarVisible.value /*|| vm.isQueryEmpty()*/,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
                         MainTopAppBar(
                             title = stringResource(id = R.string.TitleStockScreen),
                             scrollBehavior = scrollBehavior,
-                            onSearchIconClick = { isSearchBarVisible = true },
+                            onSearchIconClick = {
+                                vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
+                            },
                             onSignOutUser = { showDialog = true }
                         )
                     }
@@ -126,6 +124,7 @@ fun StockScreen(
                     StockItem(
                         stock = it,
                         onStockClick = {
+                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
                             onStockClick(it)
                             vm.saveStockName(it.name)
                         }

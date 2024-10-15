@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,12 +29,13 @@ fun SearchbarTopBar(
 ) {
     TextField(
         value = query,
+        textStyle = TextStyle(fontSize = 18.sp),
         onValueChange = onQueryChange,
         modifier = Modifier
             .wrapContentHeight()
             .fillMaxWidth()
             .focusRequester(focusRequester),
-        placeholder = { Text(text = "Buscar por artículo...", fontSize = 14.sp) },
+        placeholder = { Text(text = "Buscar por artículo...", fontSize = 18.sp) },
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         trailingIcon = {
