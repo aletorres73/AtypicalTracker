@@ -9,14 +9,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.atypicaltracker.ui.common.LocalImage
 
 @Composable
 fun SetImageStockDetail(image: String, onClickImage: () -> Unit) {
     if (image.isNotEmpty()) {
 //        val imageUrl = "https://drive.google.com/uc?export=download&id=$image"
-        AsyncImage(model = image,
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(image)
+                .build(),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
