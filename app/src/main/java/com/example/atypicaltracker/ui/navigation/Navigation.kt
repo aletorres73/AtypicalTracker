@@ -1,6 +1,5 @@
 package com.example.atypicaltracker.ui.navigation
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
@@ -10,7 +9,6 @@ import androidx.navigation.toRoute
 import com.example.atypicaltracker.ui.screens.detail.StockDetailScreen
 import com.example.atypicaltracker.ui.screens.stock.StockScreen
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun Navigation(activity: Activity) {
     val navController = rememberNavController()
