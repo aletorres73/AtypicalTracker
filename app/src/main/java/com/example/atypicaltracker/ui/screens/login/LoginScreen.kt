@@ -2,12 +2,12 @@ package com.example.atypicaltracker.ui.screens.login
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,12 +23,10 @@ import com.example.atypicaltracker.ui.theme.Screen
 fun LoginScreen(
     onLoginClickOk: () -> Unit,
     onLoginClickFail: () -> Unit,
-    vm: LoginViewModel
+    vm: LoginViewModel,
+    padding: PaddingValues
 ) {
     Screen {
-        Scaffold(
-//            containerColor = MaterialTheme.colorScheme.secondary
-        ) { padding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -58,7 +56,6 @@ fun LoginScreen(
                 )
                 Spacer(modifier = Modifier.weight(1f))
             }
-        }
     }
 }
 

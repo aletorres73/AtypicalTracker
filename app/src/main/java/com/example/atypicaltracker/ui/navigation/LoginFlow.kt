@@ -1,6 +1,5 @@
 package com.example.atypicaltracker.ui.navigation
 
-import android.annotation.SuppressLint
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -17,7 +16,6 @@ import com.example.atypicaltracker.ui.screens.login.LoginScreen
 import com.example.atypicaltracker.ui.screens.login.LoginViewModel
 import kotlinx.coroutines.launch
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun LoginFlow(navController: NavHostController) {
     val vm: LoginViewModel = hiltViewModel()
@@ -28,12 +26,13 @@ fun LoginFlow(navController: NavHostController) {
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
-    ) {
+    ) { padding ->
         if (state.isLogged and !state.loading && (count < 1)) {
             count += 1
             navController.navigate(NavStock)
         } else {
             LoginScreen(
+                padding = padding,
                 vm = vm,
                 onLoginClickFail = {
                     if (!state.isLogged && !state.loading) {
