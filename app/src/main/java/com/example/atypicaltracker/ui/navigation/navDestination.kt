@@ -3,6 +3,9 @@ package com.example.atypicaltracker.ui.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
+object NavSplash
+
+@Serializable
 object NavStock
 
 @Serializable
