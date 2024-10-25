@@ -41,7 +41,6 @@ fun GetLoginData(
         singleLine = true,
         modifier = modifier,
         trailingIcon = { Icon(Icons.Filled.Email, contentDescription = "Email") },
-//        colors = TextFieldDefaults.colors(focusedTextColor = LightGreen100)
     )
 
     TextField(
@@ -60,7 +59,6 @@ fun GetLoginData(
             }
         },
         modifier = modifier,
-//        colors = TextFieldDefaults.colors(focusedTextColor = LightGreen100)
     )
 
     Button(
