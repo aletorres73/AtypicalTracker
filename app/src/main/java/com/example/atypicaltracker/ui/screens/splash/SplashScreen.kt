@@ -11,9 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.atypicaltracker.R
-import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
 import com.example.atypicaltracker.ui.theme.Screen
 
 @Composable
@@ -37,15 +35,5 @@ fun Splash() {
             contentScale = ContentScale.Crop,
             modifier = Modifier.clip(CircleShape)
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun SplashScreenPreview() {
-    AtypicalTrackerTheme {
-        Screen {
-            Splash()
-        }
     }
 }
