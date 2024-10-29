@@ -34,19 +34,16 @@ fun StockDetailScreen(
                 )
             },
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-//            containerColor = MaterialTheme.colorScheme.secondary
         ) { padding ->
             val state = vm.state
-//            var showImageDialog by remember{ mutableStateOf(false) }
             LoadingIndicator(enabled = state.loading)
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-//            verticalArrangement = Arrangement.SpaceEvenly
             ) {
                 items(state.stock, key = { it.id }) {
-                    StockDetailItem(stock = it)/*{ showImageDialog = true}*/
+                    StockDetailItem(stock = it)
                 }
             }
         }
