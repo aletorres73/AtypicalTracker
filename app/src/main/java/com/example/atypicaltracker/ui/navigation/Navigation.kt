@@ -38,7 +38,7 @@ fun Navigation(activity: Activity) {
         composable<NavStock> {
             HandleBackPress(navController, activity)
             StockScreen(
-                onStockClick = { stock -> navController.navigate(NavStockDetail(stock.name)) },
+                onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
                 onLogOutConfirm = { navController.navigate((NavLogin)) }
             )
         }

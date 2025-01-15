@@ -5,11 +5,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.atypicaltracker.ui.screens.login.LoginScreen
@@ -22,30 +20,33 @@ fun LoginFlow(navController: NavHostController) {
     val state = vm.state
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var count by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(state.isLogged) {
+        if (state.isLogged && !state.loading) {
+            navController.navigate(NavStock) {
+                popUpTo(NavLogin) { inclusive = true }
+            }
+        }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
     ) { padding ->
-        if (state.isLogged and !state.loading && (count < 1)) {
-            count += 1
-            navController.navigate(NavStock)
-        } else {
+        if (!state.isLogged || state.loading) {
             LoginScreen(
                 padding = padding,
                 vm = vm,
                 onLoginClickFail = {
                     if (!state.isLogged && !state.loading) {
                         scope.launch {
-                            snackBarHostState
-                                .showSnackbar(
-                                    message = "Usuario o contraseña incorrecta",
-                                    duration = SnackbarDuration.Short
-                                )
+                            snackBarHostState.showSnackbar(
+                                message = "Usuario o contraseña incorrecta",
+                                duration = SnackbarDuration.Short
+                            )
                         }
                     }
                 },
-                onLoginClickOk = { count = 0 }
+                onLoginClickOk = {}
             )
         }
     }

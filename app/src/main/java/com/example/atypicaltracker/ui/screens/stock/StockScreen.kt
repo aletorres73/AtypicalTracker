@@ -7,7 +7,9 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,6 +19,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.R
-import com.example.atypicaltracker.data.model.Stock
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.common.MainTopAppBar
@@ -41,17 +45,31 @@ import com.example.atypicaltracker.ui.theme.Screen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StockScreen(
-    onStockClick: (Stock) -> Unit,
+    onStockClick: (String) -> Unit,
     onLogOutConfirm: () -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
-    val query = vm.query
-    var isSearchBarVisible = vm.searchBarVisible
+    val query = vm.state.query
+    val isSearchBarVisible = vm.state.isSearchBarVisible
     val focusRequester = remember { FocusRequester() }
-    Screen {
-        val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-        var showDialog by remember { mutableStateOf(false) }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    var showDialog by remember { mutableStateOf(false) }
+
+    if (showDialog) AlertDialogCommon(
+        dialogTitle = "Cerrar Sesión",
+        dialogText = "¿Desea salir de Atypical Tracker?",
+        onDismissRequest = { showDialog = false },
+        onConfirmation = {
+            vm.signOut()
+            onLogOutConfirm()
+            showDialog = false
+        },
+        icon = Icons.Default.Logout
+    )
+
+    Screen {
         Scaffold(
             topBar = {
                 Box(
@@ -59,12 +77,12 @@ fun StockScreen(
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     AnimatedVisibility(
-                        visible = isSearchBarVisible.value /*&& !vm.isQueryEmpty()*/,
+                        visible = isSearchBarVisible /*&& !vm.isQueryEmpty()*/,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
                         SearchbarTopBar(
-                            query = query.value,
+                            query = query,
                             onQueryChange = { newQuery ->
                                 vm.saveQuery(newQuery)
                                 vm.filterList(newQuery)
@@ -82,7 +100,7 @@ fun StockScreen(
                         }
                     }
                     AnimatedVisibility(
-                        visible = !isSearchBarVisible.value /*|| vm.isQueryEmpty()*/,
+                        visible = !isSearchBarVisible /*|| vm.isQueryEmpty()*/,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
@@ -100,37 +118,68 @@ fun StockScreen(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { padding ->
             val state = vm.state
+            val tabs = listOf("New Season", "Preview Season")
 
-            if (showDialog) AlertDialogCommon(
-                dialogTitle = "Cerrar Sesión",
-                dialogText = "¿Desea salir de Atypical Tracker?",
-                onDismissRequest = { showDialog = false },
-                onConfirmation = {
-                    vm.signOut()
-                    onLogOutConfirm()
-                    showDialog = false
-                },
-                icon = Icons.Default.Logout
-            )
+            LaunchedEffect(state.selectedTabIndex) {
+                if (state.selectedTabIndex == 0)
+                    vm.init(true)
+                else
+                    vm.init(false)
+            }
 
-            LoadingIndicator(enabled = state.loading)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(120.dp),
-                contentPadding = PaddingValues(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.padding(padding)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
             ) {
-                items(state.stock, key = { it.name }) {
-                    StockItem(
-                        stock = it,
-                        onStockClick = {
+                TabRow(selectedTabIndex = state.selectedTabIndex) {
+                    tabs.forEachIndexed { index, title ->
+                        Tab(
+                            selected = state.selectedTabIndex == index,
+                            onClick = { vm.setSelectedTabIndex(index) },
+                            text = { Text(text = title) },
+                        )
+                    }
+                }
+                when (state.selectedTabIndex) {
+                    0 -> {
+                        ShowSeason(state) { name, id ->
                             vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                            onStockClick(it)
-                            vm.saveStockName(it.name)
+                            onStockClick(name)
+                            vm.saveStockId(id)
                         }
-                    )
+                    }
+
+                    1 -> {
+                        ShowSeason(state) { name, id ->
+                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                            onStockClick(name)
+                            vm.saveStockId(id)
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun ShowSeason(
+    state: StockViewModel.UiState,
+    callback: (name: String, id: String) -> Unit
+) {
+    LoadingIndicator(enabled = state.loading)
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(120.dp),
+        contentPadding = PaddingValues(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items(state.stock, key = { it.id }) {
+            StockItem(
+                stock = it,
+                onStockClick = { callback(it.name, it.id) }
+            )
         }
     }
 }

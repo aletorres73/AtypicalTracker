@@ -10,9 +10,9 @@ import javax.inject.Singleton
 @Singleton
 class StockService @Inject constructor(firebaseService: FirebaseService) {
     companion object {
-        const val COLLECTION_STOCK_DETAIL = "SincronizarStock"
-        const val COLLECTION_STOCK = "Articulos"
-        const val FIELD_STOCK_NAME = "ARTICULO"
+        const val COLLECTION_STOCK_DETAIL = "stock"
+        const val COLLECTION_STOCK = "articles"
+        const val FIELD_STOCK_NAME = "ID"
 
         val OBJECT_STOCK = RemoteResultStock::class.java
         val OBJECT_STOCK_DETAIL = RemoteResultStockDetail::class.java
@@ -38,12 +38,12 @@ class StockService @Inject constructor(firebaseService: FirebaseService) {
         }
     }
 
-    suspend fun getStockDetailCollection(nameStock: String): List<RemoteResultStockDetail> {
+    suspend fun getStockDetailCollection(id: String): List<RemoteResultStockDetail> {
         return try {
-            Log.i("getStockDetailCollection", "stockName: $nameStock")
+            Log.i("getStockDetailCollection", "Id article: $id")
             val data = db
                 .collection(COLLECTION_STOCK_DETAIL)
-                .whereEqualTo(FIELD_STOCK_NAME, nameStock)
+                .whereEqualTo(FIELD_STOCK_NAME, id)
                 .get()
                 .await()
                 .documents
@@ -54,6 +54,46 @@ class StockService @Inject constructor(firebaseService: FirebaseService) {
             data
         } catch (e: Exception) {
             Log.e("getStockDetailCollection", "firestore getCollections: ", e)
+            emptyList()
+        }
+    }
+
+    suspend fun getStockArticleInfo(id: String): RemoteResultStock {
+        return try {
+            Log.i("getStockDetailCollection", "Id article: $id")
+            val data = db
+                .collection(COLLECTION_STOCK)
+                .whereEqualTo(FIELD_STOCK_NAME, id)
+                .get()
+                .await()
+                .documents
+                .firstOrNull()?.toObject(RemoteResultStock::class.java)
+            Log.i("firestore", "Data from getStockArticleInfo: $data")
+            data ?: RemoteResultStock()
+        } catch (e: Exception) {
+            Log.e("firestore", "Error fetching data from getStockArticleInfo", e)
+            RemoteResultStock()
+        }
+    }
+
+    suspend fun getStockCollectionByField(
+        field: String,
+        value: Boolean
+    ): List<RemoteResultStock> {
+        return try {
+            val data = db
+                .collection(COLLECTION_STOCK)
+                .whereEqualTo(field, value)
+                .get()
+                .await()
+                .documents
+                .mapNotNull { documentSnapshot ->
+                    documentSnapshot.toObject(OBJECT_STOCK)
+                }
+            Log.i("firestore", "getStockCollectionByField: $data")
+            data
+        } catch (e: Exception) {
+            Log.e("firestore", "getStockCollectionByField: ", e)
             emptyList()
         }
     }

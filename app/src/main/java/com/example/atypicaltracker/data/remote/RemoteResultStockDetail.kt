@@ -1,14 +1,15 @@
 package com.example.atypicaltracker.data.remote
 
+import com.example.atypicaltracker.data.model.StockDetail
 import com.google.firebase.firestore.PropertyName
 
 data class RemoteResultStockDetail(
     @get:PropertyName("ID")
     @set:PropertyName("ID")
-    var stockId: String = "",
-    @get: PropertyName("ARTICULO")
-    @set: PropertyName("ARTICULO")
-    var product: String = "",
+    var id: String = "",
+    @get: PropertyName("ID STOCK")
+    @set: PropertyName("ID STOCK")
+    var idStock: String = "",
     @get: PropertyName("COLOR")
     @set: PropertyName("COLOR")
     var color: String = "",
@@ -24,12 +25,14 @@ data class RemoteResultStockDetail(
     @get: PropertyName("POR DESPACHAR")
     @set: PropertyName("POR DESPACHAR")
     var notDispatched: Int = 0,
-    @get: PropertyName("PRECIO")
-    @set: PropertyName("PRECIO")
-    var price: Int = 0,
-    @get: PropertyName("CURVA")
-    @set: PropertyName("CURVA")
-    var module: Map<String, Int> = mapOf()
+)
 
-
+fun RemoteResultStockDetail.toStockDetailModel() = StockDetail(
+    id = id,
+    idStock = idStock,
+    color = color,
+    production = production,
+    stock = stock,
+    image = image,
+    notDispatched = notDispatched,
 )

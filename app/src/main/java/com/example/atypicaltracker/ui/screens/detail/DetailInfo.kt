@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,7 +23,6 @@ fun StockInfo(
     val columnModifier = Modifier.padding(8.dp)
     ColumnStockInfo(
         columnModifier = columnModifier,
-        moduleInfo = stock.module,
         stock = stock,
     )
 }
@@ -34,17 +31,14 @@ fun StockInfo(
 private fun ColumnStockInfo(
     columnModifier: Modifier = Modifier,
     stock: StockDetail,
-    moduleInfo: Map<String, Int>,
 ) {
     Column(
         modifier = columnModifier.padding(horizontal = 8.dp)
     ) {
         val stockInfo = mapOf(
-//            Pair("Color: ", stock.color.uppercase()),
             Pair("Stock disponible: ", stock.stock.toString()),
             Pair("En producción: ", stock.production.toString()),
             Pair("A despachar: ", stock.notDispatched.toString()),
-            Pair("Precio ($) :", stock.price.toString())
         )
         for ((key, value) in stockInfo) {
             RowStockInfo(modifier = Modifier.padding(vertical = 2.dp)) {
@@ -53,25 +47,11 @@ private fun ColumnStockInfo(
             }
             Divider()
         }
-        var numbers = 0
-        RowStockInfo(
-            horizontalArrangement = Arrangement.Start,
-            modifier = Modifier.padding(vertical = 2.dp)
-        ) {
-            for ((key, value) in moduleInfo) {
-                StockInfoTitle(text = "$key: ")
-                StockInfoValue(text = "$value")
-                Spacer(modifier = Modifier.size(8.dp))
-
-                numbers += value
-            }
-        }
-        StockInfoTitle(text = "Disposición de la curva: $numbers pares")
     }
 }
 
 @Composable
-private fun RowStockInfo(
+fun RowStockInfo(
     modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Absolute.SpaceBetween,
@@ -83,7 +63,6 @@ private fun RowStockInfo(
         content = content,
         modifier = modifier
             .fillMaxWidth()
-//            .padding(horizontal = 20.dp)
     )
 }
 

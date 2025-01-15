@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.atypicaltracker.data.model.Stock
+import com.example.atypicaltracker.data.model.StockModel
 import com.example.atypicaltracker.domain.remote.AuthenticationRepository
 import com.example.atypicaltracker.domain.remote.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,81 +21,69 @@ class StockViewModel @Inject constructor(
 
     var state by mutableStateOf(UiState())
         private set
-    var query by mutableStateOf(Query())
-        private set
-    var searchBarVisible by mutableStateOf(IsSearchBarVisible())
-        private set
-
-    private var data by mutableStateOf(Data())
-
 
     data class UiState(
         val loading: Boolean = false,
-        val stock: List<Stock> = emptyList()
+        val stock: List<StockModel> = emptyList(),
+        val dataList: List<StockModel> = emptyList(),
+        val isSearchBarVisible: Boolean = false,
+        val query: TextFieldValue = TextFieldValue(),
+        val selectedTabIndex: Int = 0
+
     )
 
-    data class Data(
-        val dataList: List<Stock> = emptyList()
-    )
+    fun setSelectedTabIndex(index: Int) {
+        state = state.copy(selectedTabIndex = index)
+    }
 
-    data class Query(
-        val value: TextFieldValue = TextFieldValue()
-    )
-
-    data class IsSearchBarVisible(
-        val value: Boolean = false
-    )
-
-    init {
+    fun init(onSeason: Boolean) {
         viewModelScope.launch {
-            state = UiState(loading = true)
-            data = Data(dataList = repository.fetchStock())
-            state = if (data.dataList.isNotEmpty()) {
-                UiState(
-                    loading = false,
-                    stock = data.dataList
-                )
-            } else {
-                UiState(loading = true)
-            }
+            state = state.copy(
+                loading = true,
+                dataList = repository.fetchStockBySeason(onSeason)
+            )
+            state = state.copy(
+                loading = false,
+                stock = state.dataList
+            )
         }
     }
 
     fun saveQuery(valueQuery: TextFieldValue) {
-        query = Query(value = valueQuery)
+        state = state.copy(query = valueQuery)
     }
 
     fun onCleanQuery() {
-        query = Query()
-        filterList(query.value)
+        state = state.copy(query = TextFieldValue())
+        filterList(state.query)
     }
 
     fun isQueryEmpty(): Boolean {
-        return query.value == TextFieldValue()
+        return state.query == TextFieldValue()
     }
 
     fun onSaveSearchBarVisibility(value: Boolean) {
-        searchBarVisible = IsSearchBarVisible(value = value)
+        state = state.copy(isSearchBarVisible = value)
     }
 
-    fun saveStockName(key: String) {
-        viewModelScope.launch { repository.saveStockName(key) } // probar sin scope
+    fun saveStockId(key: String) {
+        viewModelScope.launch { repository.saveStockId(key) } // probar sin scope
     }
 
     fun filterList(query: TextFieldValue) { //probar sin scope
         viewModelScope.launch {
             if (query.text.isNotEmpty()) {
-                state = UiState(loading = true)
-                val listAux = data.dataList
+                state = state.copy(loading = true)
+                val listAux = state.dataList
                     .filter { it.name.lowercase().contains(query.text.lowercase()) }
-                state = UiState(
+                state = state.copy(
                     loading = false,
                     stock = listAux
                 )
             } else {
-                state = UiState(
+                state = state.copy(
                     loading = false,
-                    stock = data.dataList
+                    stock = state.dataList
                 )
             }
         }
@@ -103,10 +91,10 @@ class StockViewModel @Inject constructor(
 
     fun getCompleteList() { //probar sin scope
         viewModelScope.launch {
-            state = UiState(loading = true)
-            state = UiState(
+            state = state.copy(loading = true)
+            state = state.copy(
                 loading = false,
-                stock = data.dataList
+                stock = state.dataList
             )
         }
     }

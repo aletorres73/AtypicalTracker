@@ -1,13 +1,39 @@
 package com.example.atypicaltracker.data.remote
 
+import com.example.atypicaltracker.data.model.StockModel
 import com.google.firebase.firestore.PropertyName
 
 data class RemoteResultStock(
-    @get:PropertyName("Nombre")
-    @set:PropertyName("Nombre")
+    @get:PropertyName("ID")
+    @set:PropertyName("ID")
+    var id: String = "",
+    @get:PropertyName("ID STOCK")
+    @set:PropertyName("ID STOCK")
+    var stockId: String = "",
+    @get: PropertyName("ARTICULO")
+    @set: PropertyName("ARTICULO")
     var name: String = "",
+    @get: PropertyName("IMAGEN")
+    @set: PropertyName("IMAGEN")
+    var image: String = "",
+    @get: PropertyName("CURVA")
+    @set: PropertyName("CURVA")
+    var module: Map<String, Int> = mapOf(),
+    @get: PropertyName("PRECIO")
+    @set: PropertyName("PRECIO")
+    var price: Int = 0,
+    @get:PropertyName("TEMPORADA ACTUAL")
+    @set:PropertyName("TEMPORADA ACTUAL")
+    var onSeason: Boolean = false
+)
 
-    @get: PropertyName("Imagen")
-    @set: PropertyName("Imagen")
-    var image: String? = "",
+fun RemoteResultStock.toStockModel() = StockModel(
+    id = id,
+    stockId = stockId,
+    name = name,
+    image = image,
+    module = module,
+    price = price,
+    onSeason = onSeason
+
 )
