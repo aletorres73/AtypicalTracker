@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.data.model.StockDetail
 import com.example.atypicaltracker.ui.theme.DetailStockWhite
@@ -80,16 +81,16 @@ fun StockDetailItem(stock: StockDetail/*,  onClickImage: () -> Unit*/) {
             ) {
                 StockInfo(stock = stock)
             }
-/*
-            Button(
-                onClick = { },
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ShoppingCart,
-                    contentDescription = "Add order",
-                )
-            }
-*/
+            /*
+                        Button(
+                            onClick = { },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ShoppingCart,
+                                contentDescription = "Add order",
+                            )
+                        }
+            */
         }
         if (showImageDialog && stock.image.isNotEmpty()) {
             AlertDialog(
@@ -98,5 +99,20 @@ fun StockDetailItem(stock: StockDetail/*,  onClickImage: () -> Unit*/) {
             )
         }
     }
+}
+
+@Preview
+@Composable
+fun StockDetailItemPreview() {
+    val stock = StockDetail(
+        id = "A01",
+        idStock = "10",
+        color = "Verde",
+        production = 10,
+        stock = 10,
+        image = "",
+        notDispatched = 0
+    )
+    StockDetailItem(stock)
 }
 

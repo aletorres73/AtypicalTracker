@@ -28,12 +28,12 @@ fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
             maxLines = 1,
             modifier = Modifier.padding(1.dp),
         )
-        Text(
-            text = "$${stock.price}",
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            modifier = Modifier.padding(1.dp),
-        )
+        /*        Text(
+                    text = "$${stock.price}",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    modifier = Modifier.padding(1.dp),
+                )*/
         Spacer(modifier = Modifier.size(6.dp))
     }
 }
