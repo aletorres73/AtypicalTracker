@@ -58,9 +58,7 @@ class StockViewModel @Inject constructor(
         filterList(state.query)
     }
 
-    fun isQueryEmpty(): Boolean {
-        return state.query == TextFieldValue()
-    }
+    fun isQueryEmpty() = state.query == TextFieldValue()
 
     fun onSaveSearchBarVisibility(value: Boolean) {
         state = state.copy(isSearchBarVisible = value)

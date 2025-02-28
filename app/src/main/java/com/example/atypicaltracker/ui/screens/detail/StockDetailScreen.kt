@@ -73,7 +73,10 @@ fun ArticleInfo(articleInfo: StockModel) {
             .padding(12.dp)
     ) {
 //        Text(text = "Precio: $ ${articleInfo.price}")
-        StockInfoTitle(text = "Comentarios:\n${articleInfo.comments}")
+        if (articleInfo.comments.isNotEmpty()) {
+            StockInfoTitle(text = "Comentarios:")
+            StockInfoValue(text = "@${articleInfo.comments}")
+        }
         StockInfoTitle(text = "Disposición de la curva: $totalPairs pares")
         RowStockInfo(
             horizontalArrangement = Arrangement.Start,

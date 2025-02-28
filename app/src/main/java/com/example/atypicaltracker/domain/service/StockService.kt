@@ -20,24 +20,6 @@ class StockService @Inject constructor(firebaseService: FirebaseService) {
 
     private val db = firebaseService.getFirebaseService()
 
-    suspend fun getStockCollection(): List<RemoteResultStock> {
-        return try {
-            val data = db
-                .collection(COLLECTION_STOCK)
-                .get()
-                .await()
-                .documents
-                .mapNotNull { documentSnapshot ->
-                    documentSnapshot.toObject(OBJECT_STOCK)
-                }
-            Log.i("Firestore", "Data from firestore: $data")
-            data
-        } catch (e: Exception) {
-            Log.e("Firestore", "firestore getCollections: ", e)
-            emptyList()
-        }
-    }
-
     suspend fun getStockDetailCollection(id: String): List<RemoteResultStockDetail> {
         return try {
             Log.i("getStockDetailCollection", "Id article: $id")

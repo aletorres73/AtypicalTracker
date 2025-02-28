@@ -24,7 +24,10 @@ data class RemoteResultStock(
     var price: Int = 0,
     @get:PropertyName("TEMPORADA ACTUAL")
     @set:PropertyName("TEMPORADA ACTUAL")
-    var onSeason: Boolean = false
+    var onSeason: Boolean = false,
+    @get:PropertyName("COMENTARIOS")
+    @set:PropertyName("COMENTARIOS")
+    var comments: String = ""
 )
 
 fun RemoteResultStock.toStockModel() = StockModel(
@@ -34,6 +37,7 @@ fun RemoteResultStock.toStockModel() = StockModel(
     image = image,
     module = module,
     price = price,
-    onSeason = onSeason
+    onSeason = onSeason,
+    comments = comments
 
 )
