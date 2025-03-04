@@ -28,7 +28,9 @@ class StockViewModel @Inject constructor(
         val dataList: List<StockModel> = emptyList(),
         val isSearchBarVisible: Boolean = false,
         val query: TextFieldValue = TextFieldValue(),
-        val selectedTabIndex: Int = 0
+        val selectedTabIndex: Int = 0,
+        val lastUpdate: String = "",
+        val isReadyListenerToRefresh: Boolean = false
 
     )
 
@@ -40,12 +42,21 @@ class StockViewModel @Inject constructor(
         viewModelScope.launch {
             state = state.copy(
                 loading = true,
-                dataList = repository.fetchStockBySeason(onSeason)
+                dataList = repository.fetchStockBySeason(onSeason),
+                lastUpdate = repository.lastUpdateDate()
             )
             state = state.copy(
                 loading = false,
-                stock = state.dataList
+                stock = state.dataList,
+                isReadyListenerToRefresh = false
             )
+            repository.lastUpdateListener().collect { result ->
+                if (result.isNotEmpty())
+                    state = state.copy(
+                        lastUpdate = result,
+                        isReadyListenerToRefresh = true
+                    )
+            }
         }
     }
 

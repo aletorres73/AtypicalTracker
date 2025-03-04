@@ -16,7 +16,7 @@ import com.example.atypicaltracker.ui.common.LocalImage
 
 @Composable
 fun SetImageStockDetail(image: String, onClickImage: () -> Unit) {
-    if (image.isNotEmpty()) {
+    if (image.isNotEmpty() && image != "Sin imagen") {
 //        val imageUrl = "https://drive.google.com/uc?export=download&id=$image"
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)

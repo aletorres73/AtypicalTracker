@@ -14,7 +14,7 @@ import com.example.atypicaltracker.ui.common.LocalImage
 
 @Composable
 fun SetImageStock(image: String) {
-    if (image.isNotEmpty()) {
+    if (image.isNotEmpty() && image != "Sin imagen") {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(image)

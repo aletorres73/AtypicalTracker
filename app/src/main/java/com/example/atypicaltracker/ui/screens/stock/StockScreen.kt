@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -120,7 +121,7 @@ fun StockScreen(
             val state = vm.state
             val tabs = listOf("New Season", "Preview Season")
 
-            LaunchedEffect(state.selectedTabIndex) {
+            LaunchedEffect(state.selectedTabIndex, vm.state.isReadyListenerToRefresh) {
                 if (state.selectedTabIndex == 0)
                     vm.init(true)
                 else
@@ -141,6 +142,12 @@ fun StockScreen(
                         )
                     }
                 }
+                if (state.lastUpdate.isNotEmpty())
+                    Text(
+                        modifier = Modifier.padding(8.dp),
+                        text = "Última actualización: ${state.lastUpdate}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 when (state.selectedTabIndex) {
                     0 -> {
                         ShowSeason(state) { name, id ->
