@@ -10,7 +10,6 @@ import javax.inject.Singleton
 @Singleton
 class StockRepository @Inject constructor(
     private val db: StockService,
-//    private val listener : ListenerService
 ) {
 
     lateinit var stockId: String
