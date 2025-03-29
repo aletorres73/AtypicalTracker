@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 
 @Composable
 fun LoginScreen(

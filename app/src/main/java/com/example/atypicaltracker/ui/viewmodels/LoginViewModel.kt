@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.login
+package com.example.atypicaltracker.ui.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

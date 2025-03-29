@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.stock
+package com.example.atypicaltracker.ui.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -6,9 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.data.repository.AuthenticationRepository
 import com.example.atypicaltracker.data.repository.StockRepository
+import com.example.atypicaltracker.domain.model.local.StockModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

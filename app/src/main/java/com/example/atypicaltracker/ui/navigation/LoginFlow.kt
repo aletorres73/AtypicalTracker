@@ -11,7 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.atypicaltracker.ui.screens.login.LoginScreen
-import com.example.atypicaltracker.ui.screens.login.LoginViewModel
+import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 import kotlinx.coroutines.launch
 
 @Composable

@@ -21,6 +21,7 @@ import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.viewmodels.StockDetailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
