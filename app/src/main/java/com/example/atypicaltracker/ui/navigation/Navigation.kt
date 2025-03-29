@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.atypicaltracker.ui.screens.detail.StockDetailScreen
+import com.example.atypicaltracker.ui.screens.preview.PdfScreen
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
 import com.example.atypicaltracker.ui.screens.stock.StockScreen
 import kotlinx.coroutines.delay
@@ -19,7 +20,7 @@ import kotlinx.coroutines.delay
 fun Navigation(activity: Activity) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = NavSplash) {
+    NavHost(navController = navController, startDestination = PdfPreview) {
         composable<NavSplash> {
             SplashScreen {
                 AnimatedVisibility(
@@ -51,6 +52,9 @@ fun Navigation(activity: Activity) {
         }
         composable<NavLogin> {
             LoginFlow(navController)
+        }
+        composable<PdfPreview> {
+            PdfScreen()
         }
     }
 }

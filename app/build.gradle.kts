@@ -1,4 +1,3 @@
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -96,6 +95,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.8.1")
 
     implementation("androidx.navigation:navigation-compose:2.8.1")
+
+    implementation("com.dmitryborodin:pdfview-android:1.1.0")  // Visor de PDF
+    implementation("com.itextpdf:itext7-core:7.2.5")                      // Generación
 }
 
 kapt {
