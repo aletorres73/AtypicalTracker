@@ -5,9 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.atypicaltracker.data.model.StockDetail
-import com.example.atypicaltracker.data.model.StockModel
-import com.example.atypicaltracker.domain.remote.StockRepository
+import com.example.atypicaltracker.domain.model.local.StockDetail
+import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.data.repository.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

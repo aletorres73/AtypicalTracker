@@ -8,7 +8,7 @@ import androidx.work.WorkManager
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.util.DebugLogger
-import com.example.atypicaltracker.domain.service.FirestoreWorker
+import com.example.atypicaltracker.data.service.FirestoreWorker
 import dagger.hilt.android.HiltAndroidApp
 import java.util.concurrent.TimeUnit
 

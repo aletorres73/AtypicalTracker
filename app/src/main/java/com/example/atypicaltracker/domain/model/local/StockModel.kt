@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.data.model
+package com.example.atypicaltracker.domain.model.local
 
 data class StockModel(
     var id: String = "",

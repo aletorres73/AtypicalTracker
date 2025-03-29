@@ -1,9 +1,9 @@
-package com.example.atypicaltracker.domain.remote
+package com.example.atypicaltracker.data.repository
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.atypicaltracker.domain.service.AuthenticationService
+import com.example.atypicaltracker.data.service.AuthenticationService
 import javax.inject.Inject
 import javax.inject.Singleton
 

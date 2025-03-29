@@ -1,6 +1,6 @@
-package com.example.atypicaltracker.data.remote
+package com.example.atypicaltracker.domain.model.remote
 
-import com.example.atypicaltracker.data.model.StockDetail
+import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.google.firebase.firestore.PropertyName
 
 data class RemoteResultStockDetail(

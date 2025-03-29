@@ -1,8 +1,8 @@
-package com.example.atypicaltracker.domain.service
+package com.example.atypicaltracker.data.service
 
 import android.util.Log
-import com.example.atypicaltracker.data.remote.RemoteResultStock
-import com.example.atypicaltracker.data.remote.RemoteResultStockDetail
+import com.example.atypicaltracker.domain.model.remote.RemoteResultStock
+import com.example.atypicaltracker.domain.model.remote.RemoteResultStockDetail
 import com.google.firebase.firestore.DocumentChange
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow

@@ -6,9 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.atypicaltracker.data.model.StockModel
-import com.example.atypicaltracker.domain.remote.AuthenticationRepository
-import com.example.atypicaltracker.domain.remote.StockRepository
+import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.data.repository.AuthenticationRepository
+import com.example.atypicaltracker.data.repository.StockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

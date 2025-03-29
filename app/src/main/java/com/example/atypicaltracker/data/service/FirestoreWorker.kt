@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.domain.service
+package com.example.atypicaltracker.data.service
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

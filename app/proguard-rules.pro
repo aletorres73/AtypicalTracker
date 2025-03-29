@@ -19,7 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
--keep class com.example.atypicaltracker.data.remote.* { *; }
+-keep class com.example.atypicaltracker.data.service.* { *; }
 -keepattributes *Annotation*
 -keep class com.google.android.gms.* { *; }
 -keep class com.google.firebase.* { *; }

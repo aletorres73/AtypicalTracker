@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.domain.service
+package com.example.atypicaltracker.data.service
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth

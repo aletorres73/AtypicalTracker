@@ -1,8 +1,8 @@
-package com.example.atypicaltracker.domain.remote
+package com.example.atypicaltracker.data.repository
 
-import com.example.atypicaltracker.data.remote.toStockDetailModel
-import com.example.atypicaltracker.data.remote.toStockModel
-import com.example.atypicaltracker.domain.service.StockService
+import com.example.atypicaltracker.domain.model.remote.toStockDetailModel
+import com.example.atypicaltracker.domain.model.remote.toStockModel
+import com.example.atypicaltracker.data.service.StockService
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton

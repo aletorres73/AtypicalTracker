@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.domain.service
+package com.example.atypicaltracker.data.service
 
 import android.util.Log
 import kotlinx.coroutines.tasks.await
