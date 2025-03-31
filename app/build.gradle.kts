@@ -96,8 +96,10 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.8.1")
 
-    implementation("com.dmitryborodin:pdfview-android:1.1.0")  // Visor de PDF
+//    implementation("com.dmitryborodin:pdfview-android:1.1.0")  // Visor de PDF
     implementation("com.itextpdf:itext7-core:7.2.5")                      // Generación
+    implementation("com.github.mhiew:android-pdf-viewer:3.2.0-beta.3")
+//    implementation ("com.github.barteksc:android-pdf-viewer:3.2.0-beta.1")
 }
 
 kapt {
