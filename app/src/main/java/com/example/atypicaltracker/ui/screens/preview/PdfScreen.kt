@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.screens.preview
 
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
 import com.example.atypicaltracker.domain.entities.PdfGenerator
 import com.example.atypicaltracker.domain.model.local.testStockDetails
@@ -71,6 +73,21 @@ fun PdfScreen() {
         }
     }
 
+    fun sharePdf() {
+        pdfUri?.let { uri ->
+            val shareIntent = ShareCompat.IntentBuilder(context)
+                .setType("application/pdf")
+                .setStream(uri)
+                .setChooserTitle("Compartir reporte de stock")
+                .createChooserIntent()
+                .apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+            context.startActivity(shareIntent)
+        }
+    }
+
     BackHandler {
         isLoading = false
         pdfUri = null
@@ -106,7 +123,10 @@ fun PdfScreen() {
                                 .align(Alignment.TopCenter)
                                 .padding(16.dp)
                         )
-                        Button(modifier = Modifier.align(Alignment.BottomCenter), onClick = {}) {
+                        Button(
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            onClick = { sharePdf() }
+                        ) {
                             Text("Compartir pdf")
                         }
                     }
