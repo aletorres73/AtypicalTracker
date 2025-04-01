@@ -4,17 +4,18 @@ import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,39 +27,47 @@ import androidx.core.content.FileProvider
 import com.example.atypicaltracker.domain.entities.PdfGenerator
 import com.example.atypicaltracker.domain.model.local.testStockDetails
 import com.example.atypicaltracker.domain.model.local.testStockItems
+import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.theme.Screen
 import com.github.barteksc.pdfviewer.PDFView
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
 fun PdfScreen() {
     var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     var pdfUri by remember { mutableStateOf<Uri?>(null) }
 
     fun generateAndShowPdf() {
         isLoading = true
-        try {
-            // 1. Generar PDF
-            val pdfStream = PdfGenerator().generatePdf(testStockItems, testStockDetails)
+        scope.launch {
+            try {
+                // 1. Generar PDF
+                val pdfStream = PdfGenerator(context).generatePdf(testStockItems, testStockDetails)
 
-            // 2. Guardar en caché
-            val file =
-                File(context.cacheDir, "stock_preview_${System.currentTimeMillis()}.pdf").apply {
-                    writeBytes(pdfStream.toByteArray())
-                }
+                // 2. Guardar en caché
+                val file =
+                    File(
+                        context.cacheDir,
+                        "stock_preview_${System.currentTimeMillis()}.pdf"
+                    ).apply {
+                        writeBytes(pdfStream.toByteArray())
+                    }
 
-            // 3. Obtener URI válida
-            pdfUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.provider",
-                file
-            )
-        } catch (e: Exception) {
-            Log.e("PDF_ERROR", "Error al generar PDF", e)
-        } finally {
-            isLoading = false
+                // 3. Obtener URI válida
+                pdfUri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.provider",
+                    file
+                )
+            } catch (e: Exception) {
+                Log.e("PDF_ERROR", "Error al generar PDF", e)
+            } finally {
+                isLoading = false
+            }
         }
     }
 
@@ -81,25 +90,24 @@ fun PdfScreen() {
                 ) {
                     Text("Generar pdf")
                 }
-                AnimatedVisibility(visible = isLoading || pdfUri != null) {
-                    when {
-                        isLoading -> {
-                            CircularProgressIndicator()
-                        }
-
-                        pdfUri != null -> {
-                            AndroidView(
-                                factory = { ctx ->
-                                    PDFView(ctx, null).apply {
-                                        fromUri(pdfUri!!)
-                                            .enableSwipe(true)
-                                            .load()
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp)
-                            )
+                LoadingIndicator(enabled = isLoading)
+                AnimatedVisibility(visible = !isLoading && pdfUri != null) {
+                    Box {
+                        AndroidView(
+                            factory = { ctx ->
+                                PDFView(ctx, null).apply {
+                                    fromUri(pdfUri!!)
+                                        .enableSwipe(true)
+                                        .load()
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .align(Alignment.TopCenter)
+                                .padding(16.dp)
+                        )
+                        Button(modifier = Modifier.align(Alignment.BottomCenter), onClick = {}) {
+                            Text("Compartir pdf")
                         }
                     }
                 }
@@ -107,6 +115,7 @@ fun PdfScreen() {
         }
     }
 }
+
 
 @Preview
 @Composable
