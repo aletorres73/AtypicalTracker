@@ -2,11 +2,8 @@ package com.example.atypicaltracker.domain.entities
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.util.Log
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.drawable.toBitmap
 import coil.ImageLoader
 import coil.request.ImageRequest
 import com.example.atypicaltracker.domain.model.local.StockDetail
@@ -23,18 +20,15 @@ import com.itextpdf.layout.properties.HorizontalAlignment
 import com.itextpdf.layout.properties.TextAlignment
 import com.itextpdf.layout.properties.UnitValue
 import com.itextpdf.layout.properties.VerticalAlignment
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 
 class PdfGenerator(private val context: Context) {
-    // Usamos CoroutineScope para manejar operaciones asíncronas
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
 
     suspend fun generatePdf(
         stockItems: List<StockModel>,
@@ -72,8 +66,11 @@ class PdfGenerator(private val context: Context) {
         table.addHeaderCell("Imagen").setBold()
 
         // Llenar datos
-        stockItems.forEach { item ->
-            addItemToTable(item, details, table)
+        stockItems.forEach { stock ->
+            details.forEach { detail ->
+                if (stock.id == detail.id)
+                    addItemToTable(stock, detail, table)
+            }
         }
 
         document.add(table)
@@ -84,88 +81,82 @@ class PdfGenerator(private val context: Context) {
         return@withContext outputStream
     }
 
+    // Configuración común para celdas de texto
+    private fun createCenteredCell(content: String): Cell {
+        return Cell().add(Paragraph(content).setTextAlignment(TextAlignment.CENTER))
+            .setVerticalAlignment(VerticalAlignment.MIDDLE)
+            .setHorizontalAlignment(HorizontalAlignment.CENTER)
+    }
+
     private suspend fun addItemToTable(
         item: StockModel,
-        details: List<StockDetail>,
+        detail: StockDetail,
         table: Table
-    ) {
-        val itemDetails = details.filter { it.id == item.id }
-
-        itemDetails.forEach { detail ->
-            // Procesamiento en paralelo para imágenes
-            val imageJob = scope.async {
-                loadImageFromUrl(context)?.let { createPdfImage(it) }
-            }
-
-            // Configuración común para celdas de texto
-            fun createCenteredCell(content: String): Cell {
-                return Cell().add(Paragraph(content).setTextAlignment(TextAlignment.CENTER))
-                    .setVerticalAlignment(VerticalAlignment.MIDDLE)
-                    .setHorizontalAlignment(HorizontalAlignment.CENTER)
-            }
-
-            // Añadir celdas con alineación central
-            table.addCell(createCenteredCell(item.name))
-            table.addCell(createCenteredCell(detail.color))
-            table.addCell(createCenteredCell(detail.stock.toString()))
-
-            // Celda de imagen con alineación central
-            val imageCell = Cell()
-                .setVerticalAlignment(VerticalAlignment.MIDDLE)
-                .setHorizontalAlignment(HorizontalAlignment.CENTER)
-
-            imageJob.await()?.let {
-                imageCell.add(it.setHorizontalAlignment(HorizontalAlignment.CENTER))
-            } ?: imageCell.add(Paragraph("Sin imagen").setTextAlignment(TextAlignment.CENTER))
-
-            table.addCell(imageCell)
+    ) = coroutineScope {
+        val deferredImage = async {
+            loadImageFromUrl(context, detail.image)?.let { createPdfImage(it) }
         }
+
+        table.addCell(createCenteredCell(item.name))
+        table.addCell(createCenteredCell(detail.color))
+        table.addCell(createCenteredCell(detail.stock.toString()))
+
+        val imageCell = Cell()
+            .setVerticalAlignment(VerticalAlignment.MIDDLE)
+            .setHorizontalAlignment(HorizontalAlignment.CENTER)
+
+        deferredImage.await()?.let {
+            imageCell.add(it)
+        } ?: imageCell.add(Paragraph("Sin imagen").setTextAlignment(TextAlignment.CENTER))
+
+        table.addCell(imageCell)
     }
 
 
-    private suspend fun loadImageFromUrl(/*url: String, */context: Context): ImageBitmap? {
-        val url =
-            "https://firebasestorage.googleapis.com/v0/b/atypicaltracker.appspot.com/o/Common%2Fempyt_image.png?alt=media&token=eb0f4df3-b34b-4b7d-8358-65006a46c1b1"
+    private suspend fun loadImageFromUrl(context: Context, imageURl: String): Bitmap? =
+        withContext(Dispatchers.IO) {
+            try {
+                val url = if (imageURl.isEmpty() || imageURl == "Sin Imagen")
+                    "https://firebasestorage.googleapis.com/v0/b/atypicaltracker.appspot.com/o/Common%2Fempyt_image.png?alt=media&token=eb0f4df3-b34b-4b7d-8358-65006a46c1b1"
+                else imageURl
 
-        return try {
-            val imageLoader = ImageLoader(context)
-            imageLoader.execute(
-                ImageRequest.Builder(context)
+                val imageLoader = ImageLoader(context)
+                val request = ImageRequest.Builder(context)
                     .data(url)
                     .build()
-            ).drawable?.toBitmap()?.asImageBitmap()
-        } catch (e: Exception) {
-            null
+
+                val result = imageLoader.execute(request).drawable
+                Log.i("PDF_IMAGE", "Imagen cargada")
+                (result as? BitmapDrawable)?.bitmap
+            } catch (e: Exception) {
+                Log.e("PDF_IMAGE", "Error cargando imagen", e)
+                null
+            }
         }
-    }
 
     private fun createPdfImage(
-        bitmap: ImageBitmap,
-        quality: Int = 90
+        bitmap: Bitmap,
+        quality: Int = 50 // Reducimos calidad
     ): Image? {
         return try {
             val stream = ByteArrayOutputStream().use { bos ->
-                // 1. Convertir ImageBitmap a Bitmap y comprimir
-                bitmap.asAndroidBitmap().compress(
-                    Bitmap.CompressFormat.JPEG, // Mejor rendimiento que PNG
-                    quality.coerceIn(1, 100),
+                bitmap.compress(
+                    Bitmap.CompressFormat.PNG,
+                    quality,
                     bos
-                )
+                ) // WebP tiene mejor compresión
                 bos.toByteArray()
             }
 
-            // 2. Crear imagen PDF con manejo de recursos
-            ImageDataFactory
-                .create(stream)
-                .let { imageData ->
-                    Image(imageData).apply {
-                        setWidth(UnitValue.createPercentValue(70f))
-                        setHeight(UnitValue.createPercentValue(70f))
-                    }
+            ImageDataFactory.create(stream).let { imageData ->
+                Image(imageData).apply {
+                    setWidth(UnitValue.createPercentValue(50f)) // Reducimos tamaño en el PDF
+                    setHeight(UnitValue.createPercentValue(50f))
                 }
+            }
         } catch (e: Exception) {
             Log.e("PDF_IMAGE", "Error al procesar imagen", e)
-            null // Devuelve null para manejar el fallo elegantemente
+            null
         }
     }
 }

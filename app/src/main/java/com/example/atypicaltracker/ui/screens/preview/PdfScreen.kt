@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,31 +27,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.entities.PdfGenerator
-import com.example.atypicaltracker.domain.model.local.testStockDetails
-import com.example.atypicaltracker.domain.model.local.testStockItems
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.viewmodels.PdfGeneratorViewModel
 import com.github.barteksc.pdfviewer.PDFView
 import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
-fun PdfScreen() {
+fun PdfScreen(
+    vm: PdfGeneratorViewModel = hiltViewModel()
+) {
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     var pdfUri by remember { mutableStateOf<Uri?>(null) }
 
+    val state = vm.state.collectAsState()
+
     fun generateAndShowPdf() {
         isLoading = true
         scope.launch {
             try {
-                // 1. Generar PDF
-                val pdfStream = PdfGenerator(context).generatePdf(testStockItems, testStockDetails)
-
-                // 2. Guardar en caché
+                val pdfStream = PdfGenerator(context).generatePdf(
+                    state.value.stockItems,
+                    state.value.stockDetails
+                )
                 val file =
                     File(
                         context.cacheDir,
@@ -58,8 +63,6 @@ fun PdfScreen() {
                     ).apply {
                         writeBytes(pdfStream.toByteArray())
                     }
-
-                // 3. Obtener URI válida
                 pdfUri = FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.provider",
@@ -103,7 +106,7 @@ fun PdfScreen() {
             ) {
                 Button(
                     onClick = { generateAndShowPdf() },
-//                    enabled = !isLoading
+                    enabled = state.value.stockDetails.isNotEmpty() && state.value.stockItems.isNotEmpty()
                 ) {
                     Text("Generar pdf")
                 }
