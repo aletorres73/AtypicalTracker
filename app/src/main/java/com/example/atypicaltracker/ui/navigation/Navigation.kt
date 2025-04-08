@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
 fun Navigation(activity: Activity) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = PdfPreview) {
+    NavHost(navController = navController, startDestination = NavSplash) {
         composable<NavSplash> {
             SplashScreen {
                 AnimatedVisibility(
@@ -40,7 +40,8 @@ fun Navigation(activity: Activity) {
             HandleBackPress(navController, activity)
             StockScreen(
                 onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
-                onLogOutConfirm = { navController.navigate((NavLogin)) }
+                onLogOutConfirm = { navController.navigate((NavLogin)) },
+                onPdfGeneratorClick = { navController.navigate(PdfPreview) }
             )
         }
         composable<NavStockDetail> { backStackEntry ->
@@ -54,7 +55,9 @@ fun Navigation(activity: Activity) {
             LoginFlow(navController)
         }
         composable<PdfPreview> {
-            PdfScreen()
+            PdfScreen {
+                navController.popBackStack()
+            }
         }
     }
 }

@@ -5,19 +5,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -39,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
-import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.theme.Screen
 import com.example.atypicaltracker.ui.viewmodels.StockViewModel
@@ -48,12 +49,14 @@ import com.example.atypicaltracker.ui.viewmodels.StockViewModel
 @Composable
 fun StockScreen(
     onStockClick: (String) -> Unit,
+    onPdfGeneratorClick: () -> Unit,
     onLogOutConfirm: () -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
     val query = vm.state.query
     val isSearchBarVisible = vm.state.isSearchBarVisible
     val focusRequester = remember { FocusRequester() }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -68,7 +71,7 @@ fun StockScreen(
             onLogOutConfirm()
             showDialog = false
         },
-        icon = Icons.Default.Logout
+        icon = Icons.AutoMirrored.Filled.Logout
     )
 
     Screen {
@@ -79,7 +82,7 @@ fun StockScreen(
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     AnimatedVisibility(
-                        visible = isSearchBarVisible /*&& !vm.isQueryEmpty()*/,
+                        visible = isSearchBarVisible,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
@@ -102,17 +105,51 @@ fun StockScreen(
                         }
                     }
                     AnimatedVisibility(
-                        visible = !isSearchBarVisible /*|| vm.isQueryEmpty()*/,
+                        visible = !isSearchBarVisible,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
                         MainTopAppBar(
                             title = stringResource(id = R.string.TitleStockScreen),
                             scrollBehavior = scrollBehavior,
-                            onSearchIconClick = {
-                                vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
-                            },
-                            onSignOutUser = { showDialog = true }
+                            onActions = {
+                                IconButton(onClick = { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) })
+                                {
+                                    Icon(
+                                        imageVector = Icons.Default.Search,
+                                        contentDescription = stringResource(R.string.iconContentSearch),
+                                    )
+                                }
+                                IconButton(onClick = { menuExpanded = true }) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Menú")
+                                }
+                                DropdownMenu(
+                                    containerColor = MaterialTheme.colorScheme.onSecondary,
+                                    expanded = menuExpanded,
+                                    onDismissRequest = { menuExpanded = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Default.Logout,
+                                                contentDescription = null
+                                            )
+                                        },
+                                        text = { Text("Cerrar Sesión") },
+                                        onClick = { showDialog = true }
+                                    )
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Default.InsertDriveFile,
+                                                contentDescription = null
+                                            )
+                                        },
+                                        text = { Text("Generar PDF") },
+                                        onClick = { onPdfGeneratorClick() }
+                                    )
+                                }
+                            }
                         )
                     }
                 }
@@ -167,27 +204,6 @@ fun StockScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-
-@Composable
-private fun ShowSeason(
-    state: StockViewModel.UiState,
-    callback: (name: String, id: String) -> Unit
-) {
-    LoadingIndicator(enabled = state.loading)
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(120.dp),
-        contentPadding = PaddingValues(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        items(state.stock, key = { it.id }) {
-            StockItem(
-                stock = it,
-                onStockClick = { callback(it.name, it.id) }
-            )
         }
     }
 }

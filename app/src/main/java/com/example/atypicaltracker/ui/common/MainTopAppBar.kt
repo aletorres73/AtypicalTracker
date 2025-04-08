@@ -2,8 +2,6 @@ package com.example.atypicaltracker.ui.common
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,9 +19,10 @@ fun MainTopAppBar(
     title: String = String(),
     scrollBehavior: TopAppBarScrollBehavior,
     onBack: () -> Unit = {},
+    onActions: @Composable () -> Unit = {},
     isNavigationOn: Boolean = false,
-    onSearchIconClick: () -> Unit = {},
-    onSignOutUser: () -> Unit = {}
+//    onSearchIconClick: () -> Unit = {},
+//    onSignOutUser: () -> Unit = {}
 ) {
     TopAppBar(
         title = {
@@ -34,22 +33,23 @@ fun MainTopAppBar(
         },
         scrollBehavior = scrollBehavior,
         actions = {
-            if (!isNavigationOn) {
-                IconButton(onClick = onSearchIconClick) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = stringResource(R.string.iconContentSearch),
-//                        tint = LightGreen25
-                    )
-                }
-                IconButton(onClick = onSignOutUser) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = "SignOut",
-//                        tint = LightGreen25
-                    )
-                }
-            }
+            onActions()
+            /* if (!isNavigationOn) {
+                 IconButton(onClick = onSearchIconClick) {
+                     Icon(
+                         imageVector = Icons.Default.Search,
+                         contentDescription = stringResource(R.string.iconContentSearch),
+ //                        tint = LightGreen25
+                     )
+                 }
+                 IconButton(onClick = onSignOutUser) {
+                     Icon(
+                         imageVector = Icons.AutoMirrored.Filled.Logout,
+                         contentDescription = "SignOut",
+ //                        tint = LightGreen25
+                     )
+                 }
+             }*/
         },
         navigationIcon = {
             if (isNavigationOn) {
