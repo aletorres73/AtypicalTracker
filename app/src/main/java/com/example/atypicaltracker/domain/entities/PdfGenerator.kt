@@ -6,8 +6,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.util.Log
 import coil.ImageLoader
 import coil.request.ImageRequest
-import com.example.atypicaltracker.domain.model.local.StockDetail
-import com.example.atypicaltracker.domain.model.local.StockModel
 import com.itextpdf.io.image.ImageDataFactory
 import com.itextpdf.kernel.pdf.PdfDocument
 import com.itextpdf.kernel.pdf.PdfWriter
@@ -31,8 +29,7 @@ import java.util.Date
 class PdfGenerator(private val context: Context) {
 
     suspend fun generatePdf(
-        stockItems: List<StockModel>,
-        details: List<StockDetail>
+        stockItems: List<ItemPdf>,
     ): ByteArrayOutputStream = withContext(Dispatchers.IO) {
         val outputStream = ByteArrayOutputStream()
         val writer = PdfWriter(outputStream)
@@ -56,8 +53,6 @@ class PdfGenerator(private val context: Context) {
 
         // Tabla principal
         val table = Table(UnitValue.createPercentArray(floatArrayOf(25f, 15f, 15f, 30f)))
-//            .setWidth(UnitValue.createPercentValue(100f))
-//            .setHeight(UnitValue.createPercentValue(100f))
 
         // Encabezados de tabla
         table.addHeaderCell("Articulo").setBold()
@@ -67,17 +62,10 @@ class PdfGenerator(private val context: Context) {
 
         // Llenar datos
         stockItems.forEach { stock ->
-            details.forEach { detail ->
-                if (stock.id == detail.id)
-                    addItemToTable(stock, detail, table)
-            }
+            addItemToTable(stock, table)
         }
-
         document.add(table)
-
         document.close()
-
-
         return@withContext outputStream
     }
 
@@ -89,17 +77,16 @@ class PdfGenerator(private val context: Context) {
     }
 
     private suspend fun addItemToTable(
-        item: StockModel,
-        detail: StockDetail,
+        item: ItemPdf,
         table: Table
     ) = coroutineScope {
         val deferredImage = async {
-            loadImageFromUrl(context, detail.image)?.let { createPdfImage(it) }
+            loadImageFromUrl(context, item.image)?.let { createPdfImage(it) }
         }
 
         table.addCell(createCenteredCell(item.name))
-        table.addCell(createCenteredCell(detail.color))
-        table.addCell(createCenteredCell(detail.stock.toString()))
+        table.addCell(createCenteredCell(item.color))
+        table.addCell(createCenteredCell(item.stock.toString()))
 
         val imageCell = Cell()
             .setVerticalAlignment(VerticalAlignment.MIDDLE)

@@ -128,7 +128,7 @@ fun PdfScreen(
                     PdfGenerationStatus.Idle -> {
                         LoadingIndicator(state.value.isLoading)
                         LazyColumn {
-                            items(items = state.value.itemPdf) { item ->
+                            items(items = state.value.itemsPdf) { item ->
                                 StockItemRow(item.name, item.color, item.image, item.stock)
                             }
                         }

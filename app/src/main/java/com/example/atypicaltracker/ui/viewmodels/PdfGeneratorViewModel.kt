@@ -5,6 +5,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.StockRepository
+import com.example.atypicaltracker.domain.entities.ItemPdf
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
 import com.example.atypicaltracker.domain.entities.PdfGenerator
 import com.example.atypicaltracker.domain.model.local.StockDetail
@@ -32,15 +33,8 @@ class PdfGeneratorViewModel @Inject constructor(
     data class UiState(
         val stockItems: List<StockModel> = emptyList(),
         val stockDetails: List<StockDetail> = emptyList(),
-        val itemPdf: List<ItemPdf> = emptyList(),
+        val itemsPdf: List<ItemPdf> = emptyList(),
         val isLoading: Boolean = false
-    )
-
-    data class ItemPdf(
-        val name: String,
-        val color: String,
-        val image: String,
-        val stock: Int
     )
 
     init {
@@ -67,7 +61,7 @@ class PdfGeneratorViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 stockItems = stockItems,
                 stockDetails = stockDetail,
-                itemPdf = stockItemPdf,
+                itemsPdf = stockItemPdf,
                 isLoading = false
             )
         }
@@ -78,8 +72,7 @@ class PdfGeneratorViewModel @Inject constructor(
             _pdfStatus.value = PdfGenerationStatus.Generating
             try {
                 val pdfStream = PdfGenerator(context).generatePdf(
-                    _state.value.stockItems,
-                    _state.value.stockDetails
+                    _state.value.itemsPdf
                 )
                 val file = File(
                     context.cacheDir,
