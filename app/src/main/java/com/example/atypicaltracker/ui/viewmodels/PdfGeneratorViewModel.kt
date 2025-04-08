@@ -24,17 +24,41 @@ class PdfGeneratorViewModel @Inject constructor(private val repository: StockRep
 
     data class UiState(
         val stockItems: List<StockModel> = emptyList(),
-        val stockDetails: List<StockDetail> = emptyList()
+        val stockDetails: List<StockDetail> = emptyList(),
+        val itemPdf: List<ItemPdf> = emptyList()
+    )
+
+    data class ItemPdf(
+        val name: String,
+        val color: String,
+        val image: String,
+        val stock: Int
     )
 
     init {
         viewModelScope.launch {
             val stockItems = getStockItems()
             val stockDetail = getStockDetails(stockItems)
+            val stockItemPdf = mutableListOf<ItemPdf>()
+
+            stockItems.forEach { stock ->
+                stockDetail.forEach { detail ->
+                    if (stock.id == detail.id)
+                        stockItemPdf.add(
+                            ItemPdf(
+                                stock.name,
+                                detail.color,
+                                detail.image,
+                                detail.stock
+                            )
+                        )
+                }
+            }
 
             _state.value = _state.value.copy(
                 stockItems = stockItems,
-                stockDetails = stockDetail
+                stockDetails = stockDetail,
+                itemPdf = stockItemPdf
             )
             Log.i("PdfGeneratorViewModel", "stockItems: $stockItems\n stockDetail: $stockDetail")
         }
@@ -55,5 +79,4 @@ class PdfGeneratorViewModel @Inject constructor(private val repository: StockRep
                 .map { it.await() }
                 .flatten()
         }
-
 }
