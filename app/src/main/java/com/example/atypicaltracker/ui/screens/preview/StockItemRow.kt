@@ -36,6 +36,7 @@ fun StockItemRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(6.dp),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceVariant),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
@@ -78,7 +79,7 @@ fun StockItemRow(
                     Text("Color", fontWeight = FontWeight.SemiBold)
                     Text("Stock", fontWeight = FontWeight.SemiBold)
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(
                     modifier = rowModifier,
                     horizontalArrangement = horizontalArrangement
