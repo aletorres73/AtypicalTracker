@@ -1,148 +1,131 @@
 package com.example.atypicaltracker.domain.entities
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
 import android.util.Log
-import coil.ImageLoader
-import coil.request.ImageRequest
-import com.itextpdf.io.image.ImageDataFactory
-import com.itextpdf.kernel.pdf.PdfDocument
-import com.itextpdf.kernel.pdf.PdfWriter
-import com.itextpdf.layout.Document
-import com.itextpdf.layout.element.Cell
-import com.itextpdf.layout.element.Image
-import com.itextpdf.layout.element.Paragraph
-import com.itextpdf.layout.element.Table
-import com.itextpdf.layout.properties.HorizontalAlignment
-import com.itextpdf.layout.properties.TextAlignment
-import com.itextpdf.layout.properties.UnitValue
-import com.itextpdf.layout.properties.VerticalAlignment
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
-class PdfGenerator(private val context: Context) {
+class PdfGenerator {
 
-    suspend fun generatePdf(
-        stockItems: List<ItemPdf>,
-    ): ByteArrayOutputStream = withContext(Dispatchers.IO) {
-        val outputStream = ByteArrayOutputStream()
-        val writer = PdfWriter(outputStream)
-        val pdf = PdfDocument(writer)
-        val document = Document(pdf).apply {
-            setMargins(20f, 20f, 20f, 20f)
+    fun generatePdf(pages: List<List<ItemPdf>>): ByteArrayOutputStream {
+        val pdfDocument = PdfDocument()
+        val paint = Paint().apply {
+            color = Color.BLACK
+            textSize = 12f
         }
 
-        // Cabecera
-        document.add(
-            Paragraph("Reporte de Stock")
-                .setFontSize(18f)
-                .setBold()
-                .setTextAlignment(TextAlignment.CENTER)
-        )
-
-        document.add(
-            Paragraph("Fecha: ${SimpleDateFormat("dd/MM/yyyy").format(Date())}")
-                .setTextAlignment(TextAlignment.CENTER)
-        )
-
-        // Tabla principal
-        val table = Table(UnitValue.createPercentArray(floatArrayOf(25f, 15f, 15f, 30f)))
-
-        // Encabezados de tabla
-        table.addHeaderCell("Articulo").setBold()
-        table.addHeaderCell("Color").setBold()
-        table.addHeaderCell("Stock").setBold()
-        table.addHeaderCell("Imagen").setBold()
-
-        // Llenar datos
-        stockItems.forEach { stock ->
-            addItemToTable(stock, table)
-        }
-        document.add(table)
-        document.close()
-        return@withContext outputStream
-    }
-
-    // Configuración común para celdas de texto
-    private fun createCenteredCell(content: String): Cell {
-        return Cell().add(Paragraph(content).setTextAlignment(TextAlignment.CENTER))
-            .setVerticalAlignment(VerticalAlignment.MIDDLE)
-            .setHorizontalAlignment(HorizontalAlignment.CENTER)
-    }
-
-    private suspend fun addItemToTable(
-        item: ItemPdf,
-        table: Table
-    ) = coroutineScope {
-        val deferredImage = async {
-            loadImageFromUrl(context, item.image)?.let { createPdfImage(it) }
+        val titlePaint = Paint().apply {
+            color = Color.BLACK
+            textSize = 16f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
         }
 
-        table.addCell(createCenteredCell(item.name))
-        table.addCell(createCenteredCell(item.color))
-        table.addCell(createCenteredCell(item.stock.toString()))
-
-        val imageCell = Cell()
-            .setVerticalAlignment(VerticalAlignment.MIDDLE)
-            .setHorizontalAlignment(HorizontalAlignment.CENTER)
-
-        deferredImage.await()?.let {
-            imageCell.add(it)
-        } ?: imageCell.add(Paragraph("Sin imagen").setTextAlignment(TextAlignment.CENTER))
-
-        table.addCell(imageCell)
-    }
-
-
-    private suspend fun loadImageFromUrl(context: Context, imageURl: String): Bitmap? =
-        withContext(Dispatchers.IO) {
-            try {
-                val url = if (imageURl.isEmpty() || imageURl == "Sin Imagen")
-                    "https://firebasestorage.googleapis.com/v0/b/atypicaltracker.appspot.com/o/Common%2Fempyt_image.png?alt=media&token=eb0f4df3-b34b-4b7d-8358-65006a46c1b1"
-                else imageURl
-
-                val imageLoader = ImageLoader(context)
-                val request = ImageRequest.Builder(context)
-                    .data(url)
-                    .build()
-
-                val result = imageLoader.execute(request).drawable
-                Log.i("PDF_IMAGE", "Imagen cargada")
-                (result as? BitmapDrawable)?.bitmap
-            } catch (e: Exception) {
-                Log.e("PDF_IMAGE", "Error cargando imagen", e)
-                null
-            }
+        val headerPaint = Paint().apply {
+            color = Color.DKGRAY
+            textSize = 14f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
 
-    private fun createPdfImage(
-        bitmap: Bitmap,
-        quality: Int = 25 // Reducimos calidad
-    ): Image? {
-        return try {
-            val stream = ByteArrayOutputStream().use { bos ->
-                bitmap.compress(
-                    Bitmap.CompressFormat.PNG,
-                    quality,
-                    bos
-                ) // WebP tiene mejor compresión
-                bos.toByteArray()
-            }
+        val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
 
-            ImageDataFactory.create(stream).let { imageData ->
-                Image(imageData).apply {
-                    setWidth(UnitValue.createPercentValue(50f)) // Reducimos tamaño en el PDF
-                    setHeight(UnitValue.createPercentValue(50f))
+        pages.forEachIndexed { pageIndex, items ->
+            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, pageIndex + 1).create()
+            val page = pdfDocument.startPage(pageInfo)
+            val canvas = page.canvas
+
+            var y = 50
+
+            // Título
+            canvas.drawText(
+                "Reporte de stock - $date",
+                pageInfo.pageWidth / 2f,
+                y.toFloat(),
+                titlePaint
+            )
+            y += 40
+
+            // Encabezados de tabla
+            val startX = 40
+            val columnSpacing = 150
+            canvas.drawText("Modelo", startX.toFloat(), y.toFloat(), headerPaint)
+            canvas.drawText("Color", (startX + columnSpacing).toFloat(), y.toFloat(), headerPaint)
+            canvas.drawText(
+                "Stock",
+                (startX + 2 * columnSpacing).toFloat(),
+                y.toFloat(),
+                headerPaint
+            )
+            canvas.drawText(
+                "Imagen",
+                (startX + 3 * columnSpacing).toFloat(),
+                y.toFloat(),
+                headerPaint
+            )
+
+            y += 30
+
+            items.forEach { item ->
+                canvas.drawText(item.name, startX.toFloat(), y.toFloat(), paint)
+                canvas.drawText(item.color, (startX + columnSpacing).toFloat(), y.toFloat(), paint)
+                canvas.drawText(
+                    item.stock.toString(),
+                    (startX + 2 * columnSpacing).toFloat(),
+                    y.toFloat(),
+                    paint
+                )
+
+                val bitmap = loadOptimizedBitmap(item.image)
+                bitmap?.let {
+                    val imageRect = Rect(
+                        (startX + 3 * columnSpacing),
+                        y - 20,
+                        (startX + 3 * columnSpacing + 80),
+                        y + 60
+                    )
+                    canvas.drawBitmap(it, null, imageRect, null)
+                    it.recycle()
+                }
+
+                y += 80
+
+                // Salto de página si se pasa del límite
+                if (y > 780) {
+                    pdfDocument.finishPage(page)
+                    return@forEachIndexed
                 }
             }
+
+            pdfDocument.finishPage(page)
+        }
+
+        val outputStream = ByteArrayOutputStream()
+        pdfDocument.writeTo(outputStream)
+        pdfDocument.close()
+        return outputStream
+    }
+
+    private fun loadOptimizedBitmap(imageUrl: String): Bitmap? {
+        return try {
+            val input = URL(imageUrl).openStream()
+            val options = BitmapFactory.Options().apply {
+                inJustDecodeBounds = false
+                inPreferredConfig = Bitmap.Config.RGB_565
+                inSampleSize = 4
+            }
+            Log.i("PdfGenerator", "Image URL: $imageUrl")
+            BitmapFactory.decodeStream(input, null, options)
         } catch (e: Exception) {
-            Log.e("PDF_IMAGE", "Error al procesar imagen", e)
+            e.printStackTrace()
             null
         }
     }

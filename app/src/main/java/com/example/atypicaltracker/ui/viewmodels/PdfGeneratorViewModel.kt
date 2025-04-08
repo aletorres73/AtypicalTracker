@@ -40,28 +40,27 @@ class PdfGeneratorViewModel @Inject constructor(
     fun init(isOnSeason: Boolean) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val stockItems = getStockItems(isOnSeason)
-            val stockDetail = getStockDetails(stockItems)
-            val stockItemPdf = mutableListOf<ItemPdf>()
 
-            stockItems.forEach { stock ->
-                stockDetail.forEach { detail ->
-                    if (stock.id == detail.id)
-                        stockItemPdf.add(
-                            ItemPdf(
-                                stock.name,
-                                detail.color,
-                                detail.image,
-                                detail.stock
-                            )
+            val stockItems = getStockItems(isOnSeason)
+            val stockDetails = getStockDetails(stockItems)
+
+            val itemsPdf = stockItems.flatMap { stock ->
+                stockDetails
+                    .filter { it.id == stock.id }
+                    .map { detail ->
+                        ItemPdf(
+                            name = stock.name,
+                            color = detail.color,
+                            image = detail.image,
+                            stock = detail.stock
                         )
-                }
+                    }
             }
 
             _state.value = _state.value.copy(
                 stockItems = stockItems,
-                stockDetails = stockDetail,
-                itemsPdf = stockItemPdf,
+                stockDetails = stockDetails,
+                itemsPdf = itemsPdf,
                 isLoading = false
             )
         }
@@ -71,15 +70,18 @@ class PdfGeneratorViewModel @Inject constructor(
         viewModelScope.launch {
             _pdfStatus.value = PdfGenerationStatus.Generating
             try {
-                val pdfStream = PdfGenerator(context).generatePdf(
-                    _state.value.itemsPdf
-                )
+                val itemsPerPage = 10 // Ajustá según tu diseño y espacio
+                val pagedItems = _state.value.itemsPdf.chunked(itemsPerPage)
+
+                val pdfStream = PdfGenerator(/*context*/).generatePdf(pagedItems)
+
                 val file = File(
                     context.cacheDir,
                     "stock_preview_${System.currentTimeMillis()}.pdf"
                 ).apply {
                     writeBytes(pdfStream.toByteArray())
                 }
+
                 val uri = FileProvider.getUriForFile(
                     context,
                     "${context.packageName}.provider",
@@ -87,6 +89,7 @@ class PdfGeneratorViewModel @Inject constructor(
                 )
                 _pdfStatus.value = PdfGenerationStatus.Success(uri)
             } catch (e: Exception) {
+                e.printStackTrace()
                 _pdfStatus.value = PdfGenerationStatus.Error("Error al generar PDF")
             }
         }
