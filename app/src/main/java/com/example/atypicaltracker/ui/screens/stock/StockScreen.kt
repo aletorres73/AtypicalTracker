@@ -49,7 +49,7 @@ import com.example.atypicaltracker.ui.viewmodels.StockViewModel
 @Composable
 fun StockScreen(
     onStockClick: (String) -> Unit,
-    onPdfGeneratorClick: () -> Unit,
+    onPdfGeneratorClick: (Boolean) -> Unit,
     onLogOutConfirm: () -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
@@ -146,7 +146,15 @@ fun StockScreen(
                                             )
                                         },
                                         text = { Text("Generar PDF") },
-                                        onClick = { onPdfGeneratorClick() }
+                                        onClick = {
+                                            onPdfGeneratorClick(
+                                                when (vm.state.selectedTabIndex) {
+                                                    0 -> true
+                                                    1 -> false
+                                                    else -> true
+                                                }
+                                            )
+                                        }
                                     )
                                 }
                             }

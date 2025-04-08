@@ -6,6 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,6 +23,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun Navigation(activity: Activity) {
     val navController = rememberNavController()
+    var isOnSeason by rememberSaveable { mutableStateOf(false) }
 
     NavHost(navController = navController, startDestination = NavSplash) {
         composable<NavSplash> {
@@ -41,7 +46,10 @@ fun Navigation(activity: Activity) {
             StockScreen(
                 onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
                 onLogOutConfirm = { navController.navigate((NavLogin)) },
-                onPdfGeneratorClick = { navController.navigate(PdfPreview) }
+                onPdfGeneratorClick = { seasonSelected ->
+                    isOnSeason = seasonSelected
+                    navController.navigate(PdfPreview)
+                },
             )
         }
         composable<NavStockDetail> { backStackEntry ->
@@ -55,7 +63,7 @@ fun Navigation(activity: Activity) {
             LoginFlow(navController)
         }
         composable<PdfPreview> {
-            PdfScreen {
+            PdfScreen(isOnSeason) {
                 navController.popBackStack()
             }
         }

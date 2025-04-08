@@ -123,7 +123,7 @@ class PdfGenerator(private val context: Context) {
 
     private fun createPdfImage(
         bitmap: Bitmap,
-        quality: Int = 50 // Reducimos calidad
+        quality: Int = 25 // Reducimos calidad
     ): Image? {
         return try {
             val stream = ByteArrayOutputStream().use { bos ->

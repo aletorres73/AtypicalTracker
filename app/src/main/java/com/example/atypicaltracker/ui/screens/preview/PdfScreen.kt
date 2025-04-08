@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import com.github.barteksc.pdfviewer.PDFView
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfScreen(
+    isOnSeaseon: Boolean,
     vm: PdfGeneratorViewModel = hiltViewModel(),
     onBack: () -> Unit
 ) {
@@ -47,6 +49,8 @@ fun PdfScreen(
     BackHandler {
         vm.resetPdfStatus()
     }
+
+    LaunchedEffect(Unit) { vm.init(isOnSeaseon) }
 
     Screen {
         Scaffold(

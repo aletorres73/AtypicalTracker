@@ -37,10 +37,10 @@ class PdfGeneratorViewModel @Inject constructor(
         val isLoading: Boolean = false
     )
 
-    init {
+    fun init(isOnSeason: Boolean) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val stockItems = getStockItems()
+            val stockItems = getStockItems(isOnSeason)
             val stockDetail = getStockDetails(stockItems)
             val stockItemPdf = mutableListOf<ItemPdf>()
 
@@ -96,7 +96,8 @@ class PdfGeneratorViewModel @Inject constructor(
         _pdfStatus.value = PdfGenerationStatus.Idle
     }
 
-    private suspend fun getStockItems() = repository.fetchStockBySeason(true)
+    private suspend fun getStockItems(isOnSeason: Boolean) =
+        repository.fetchStockBySeason(isOnSeason)
 
     private suspend fun getStockDetails(stockItems: List<StockModel>): List<StockDetail> =
         coroutineScope {
@@ -104,7 +105,7 @@ class PdfGeneratorViewModel @Inject constructor(
                 .map { stock ->
                     async {
                         runCatching {
-                            repository.fetchStockDetail(stock.id)
+                            repository.fetchStockDetail(stock.id).filter { it.stock != 0 }
                         }.getOrElse { emptyList() }
                     }
                 }
