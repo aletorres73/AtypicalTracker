@@ -1,18 +1,27 @@
 package com.example.atypicaltracker.data.repository
 
+import com.example.atypicaltracker.data.service.PdfApiService
+import com.example.atypicaltracker.data.service.StockService
+import com.example.atypicaltracker.domain.entities.ItemPdf
 import com.example.atypicaltracker.domain.model.remote.toStockDetailModel
 import com.example.atypicaltracker.domain.model.remote.toStockModel
-import com.example.atypicaltracker.data.service.StockService
 import kotlinx.coroutines.flow.Flow
+import okhttp3.ResponseBody
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class StockRepository @Inject constructor(
     private val db: StockService,
+    private val pdfApiService: PdfApiService
 ) {
 
     lateinit var stockId: String
+
+    suspend fun sendItemsToGeneratePdf(items: List<ItemPdf>): Response<ResponseBody> {
+        return pdfApiService.generatePdf(items)
+    }
 
     suspend fun fetchStockBySeason(onSeason: Boolean) = db.getStockCollectionByField(
         field = "TEMPORADA ACTUAL",

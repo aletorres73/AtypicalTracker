@@ -100,6 +100,12 @@ dependencies {
     implementation("com.itextpdf:itext7-core:7.2.5")                      // Generación
     implementation("com.github.mhiew:android-pdf-viewer:3.2.0-beta.3")
 //    implementation ("com.github.barteksc:android-pdf-viewer:3.2.0-beta.1")
+
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.10.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.10.0")
+
 }
 
 kapt {

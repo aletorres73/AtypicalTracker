@@ -5,9 +5,10 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.StockRepository
+import com.example.atypicaltracker.data.service.PdfApiService
+import com.example.atypicaltracker.domain.entities.Images
 import com.example.atypicaltracker.domain.entities.ItemPdf
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
-import com.example.atypicaltracker.domain.entities.PdfGenerator
 import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.example.atypicaltracker.domain.model.local.StockModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +22,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PdfGeneratorViewModel @Inject constructor(
-    private val repository: StockRepository
+    private val repository: StockRepository,
+    private val pdfApiService: PdfApiService // Retrofit inyectado
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
@@ -40,10 +42,8 @@ class PdfGeneratorViewModel @Inject constructor(
     fun init(isOnSeason: Boolean) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-
             val stockItems = getStockItems(isOnSeason)
             val stockDetails = getStockDetails(stockItems)
-
             val itemsPdf = stockItems.flatMap { stock ->
                 stockDetails
                     .filter { it.id == stock.id }
@@ -51,12 +51,11 @@ class PdfGeneratorViewModel @Inject constructor(
                         ItemPdf(
                             name = stock.name,
                             color = detail.color,
-                            image = detail.image,
+                            image = if (detail.image.isEmpty() || detail.image == "Sin imagen") Images.Empty.url else detail.image,
                             stock = detail.stock
                         )
                     }
             }
-
             _state.value = _state.value.copy(
                 stockItems = stockItems,
                 stockDetails = stockDetails,
@@ -70,27 +69,35 @@ class PdfGeneratorViewModel @Inject constructor(
         viewModelScope.launch {
             _pdfStatus.value = PdfGenerationStatus.Generating
             try {
-                val itemsPerPage = 10 // Ajustá según tu diseño y espacio
-                val pagedItems = _state.value.itemsPdf.chunked(itemsPerPage)
-
-                val pdfStream = PdfGenerator(/*context*/).generatePdf(pagedItems)
-
-                val file = File(
-                    context.cacheDir,
-                    "stock_preview_${System.currentTimeMillis()}.pdf"
-                ).apply {
-                    writeBytes(pdfStream.toByteArray())
+                val itemsToSend = _state.value.itemsPdf
+                val response = pdfApiService.generatePdf(itemsToSend)
+                if (response.isSuccessful) {
+                    val inputStream = response.body()?.byteStream()
+                    if (inputStream != null) {
+                        val file = File(
+                            context.cacheDir,
+                            "stock_report_${System.currentTimeMillis()}.pdf"
+                        )
+                        file.outputStream().use { output ->
+                            inputStream.copyTo(output)
+                        }
+                        val uri = FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.provider",
+                            file
+                        )
+                        _pdfStatus.value = PdfGenerationStatus.Success(uri)
+                    } else {
+                        _pdfStatus.value =
+                            PdfGenerationStatus.Error("El cuerpo del PDF está vacío.")
+                    }
+                } else {
+                    _pdfStatus.value = PdfGenerationStatus.Error("Error: ${response.code()}")
                 }
 
-                val uri = FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.provider",
-                    file
-                )
-                _pdfStatus.value = PdfGenerationStatus.Success(uri)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _pdfStatus.value = PdfGenerationStatus.Error("Error al generar PDF")
+                _pdfStatus.value = PdfGenerationStatus.Error("Error generando PDF")
             }
         }
     }
