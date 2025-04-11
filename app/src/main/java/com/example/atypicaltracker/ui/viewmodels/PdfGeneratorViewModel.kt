@@ -1,11 +1,11 @@
 package com.example.atypicaltracker.ui.viewmodels
 
 import android.content.Context
+import android.util.Log
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.StockRepository
-import com.example.atypicaltracker.data.service.PdfApiService
 import com.example.atypicaltracker.domain.entities.Images
 import com.example.atypicaltracker.domain.entities.ItemPdf
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
@@ -23,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PdfGeneratorViewModel @Inject constructor(
     private val repository: StockRepository,
-    private val pdfApiService: PdfApiService // Retrofit inyectado
+//    private val pdfApiService: PdfApiService // Retrofit inyectado
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
@@ -49,6 +49,7 @@ class PdfGeneratorViewModel @Inject constructor(
                     .filter { it.id == stock.id }
                     .map { detail ->
                         ItemPdf(
+                            id = detail.idStock,
                             name = stock.name,
                             color = detail.color,
                             image = if (detail.image.isEmpty() || detail.image == "Sin imagen") Images.Empty.url else detail.image,
@@ -70,8 +71,10 @@ class PdfGeneratorViewModel @Inject constructor(
             _pdfStatus.value = PdfGenerationStatus.Generating
             try {
                 val itemsToSend = _state.value.itemsPdf
-                val response = pdfApiService.generatePdf(itemsToSend)
+                Log.d("PDF", "Enviando items: ${itemsToSend.joinToString { it.name }}")
+                val response = repository.sendItemsToGeneratePdf(itemsToSend)
                 if (response.isSuccessful) {
+                    Log.d("PDF", "PDF generado exitosamente")
                     val inputStream = response.body()?.byteStream()
                     if (inputStream != null) {
                         val file = File(
@@ -98,6 +101,7 @@ class PdfGeneratorViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _pdfStatus.value = PdfGenerationStatus.Error("Error generando PDF")
+                Log.e("PdfGeneratorViewModel", "Error generando PDF", e)
             }
         }
     }

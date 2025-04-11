@@ -10,21 +10,3 @@ data class StockModel(
     var onSeason: Boolean = false,
     var comments: String = "",
 )
-
-// Datos de prueba
-val testStockItems = listOf(
-    StockModel(
-        id = "1",
-        stockId = "1",
-        name = "Zapatilla Runner",
-        price = 120,
-        module = mapOf("Adult" to 42)
-    ),
-    StockModel(
-        id = "2",
-        stockId = "1",
-        name = "Sandalia Verano",
-        price = 80,
-        module = mapOf("Kid" to 28)
-    )
-)

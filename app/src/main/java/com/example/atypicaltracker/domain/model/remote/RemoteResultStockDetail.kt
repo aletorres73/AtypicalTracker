@@ -1,8 +1,10 @@
 package com.example.atypicaltracker.domain.model.remote
 
+import androidx.annotation.Keep
 import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.google.firebase.firestore.PropertyName
 
+@Keep
 data class RemoteResultStockDetail(
     @get:PropertyName("ID")
     @set:PropertyName("ID")

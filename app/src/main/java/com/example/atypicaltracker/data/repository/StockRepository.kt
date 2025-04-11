@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.data.repository
 
+import android.util.Log
 import com.example.atypicaltracker.data.service.PdfApiService
 import com.example.atypicaltracker.data.service.StockService
 import com.example.atypicaltracker.domain.entities.ItemPdf
@@ -20,6 +21,7 @@ class StockRepository @Inject constructor(
     lateinit var stockId: String
 
     suspend fun sendItemsToGeneratePdf(items: List<ItemPdf>): Response<ResponseBody> {
+        Log.d("PDF", "Items a enviar: ${items.joinToString { it.name }}")
         return pdfApiService.generatePdf(items)
     }
 
