@@ -16,7 +16,9 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "http://192.168.0.12:8000/"
+    //    private const val BASE_URL = "http://192.168.0.12:8000/"
+    private const val BASE_URL = "https://pdf-generator-api-quk3.onrender.com/"
+
 
     @Provides
     @Singleton
