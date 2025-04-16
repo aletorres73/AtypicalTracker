@@ -28,7 +28,7 @@ import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 fun GetLoginData(
     vm: LoginViewModel,
     modifier: Modifier = Modifier,
-    onLoginClickOk: () -> Unit,
+    onLoginClickOk: (email: String) -> Unit,
     onLoginClickFail: () -> Unit
 ) {
     var password by rememberSaveable { mutableStateOf("") }
@@ -66,7 +66,7 @@ fun GetLoginData(
         onClick = {
             vm.getUserData(email, password) { isLogged ->
                 if (isLogged)
-                    onLoginClickOk()
+                    onLoginClickOk(email)
                 else
                     onLoginClickFail()
             }

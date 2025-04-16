@@ -19,16 +19,15 @@ class AuthenticationRepository @Inject constructor(private val auth: Authenticat
     )
 
     fun getCurrentUser(): Boolean {
-        user = DataUser(isLogged = auth.getCurrentUser())
-        return user.isLogged
-    }
-
-    suspend fun logUser(email: String, password: String): Boolean {
         user = DataUser(
-            isLogged = auth.logUser(email, password)
+            isLogged = auth.getCurrentUser(),
         )
         return user.isLogged
     }
+
+    fun getUserEmail() = auth.getUserEmail()
+
+    suspend fun logUser(email: String, password: String) = auth.logUser(email, password)
 
     fun signOutUser() {
         if (auth.signOutUser()) user = DataUser(isLogged = false)

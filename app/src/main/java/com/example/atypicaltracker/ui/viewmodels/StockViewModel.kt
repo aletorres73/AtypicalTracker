@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.viewmodels
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,7 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.AuthenticationRepository
 import com.example.atypicaltracker.data.repository.StockRepository
+import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.domain.model.local.Users
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -16,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class StockViewModel @Inject constructor(
     private val repository: StockRepository,
+    private val userRepository: UserRepository,
     private val authRepository: AuthenticationRepository
 ) : ViewModel() {
 
@@ -26,6 +30,7 @@ class StockViewModel @Inject constructor(
         val loading: Boolean = false,
         val stock: List<StockModel> = emptyList(),
         val dataList: List<StockModel> = emptyList(),
+        val user: Users = Users(),
         val isSearchBarVisible: Boolean = false,
         val query: TextFieldValue = TextFieldValue(),
         val selectedTabIndex: Int = 0,
@@ -38,24 +43,43 @@ class StockViewModel @Inject constructor(
         state = state.copy(selectedTabIndex = index)
     }
 
-    fun init(onSeason: Boolean) {
+    fun init(onSeason: Boolean, email: String) {
         viewModelScope.launch {
-            state = state.copy(
-                loading = true,
-                dataList = repository.fetchStockBySeason(onSeason),
-                lastUpdate = repository.lastUpdateDate()
-            )
-            state = state.copy(
-                loading = false,
-                stock = state.dataList,
-                isReadyListenerToRefresh = false
-            )
-            repository.lastUpdateListener().collect { result ->
-                if (result.isNotEmpty())
-                    state = state.copy(
-                        lastUpdate = result,
-                        isReadyListenerToRefresh = true
-                    )
+            try {
+                state = state.copy(
+                    loading = true,
+                    dataList = repository.fetchStockBySeason(onSeason),
+                    lastUpdate = repository.lastUpdateDate()
+                )
+
+                // Stock inicial
+                state = state.copy(
+                    loading = false,
+                    stock = state.dataList,
+                    isReadyListenerToRefresh = false
+                )
+
+                // Escuchar actualizaciones del stock en paralelo
+                launch {
+                    repository.lastUpdateListener().collect { result ->
+                        if (result.isNotEmpty()) {
+                            state = state.copy(
+                                lastUpdate = result,
+                                isReadyListenerToRefresh = true
+                            )
+                        }
+                    }
+                }
+
+                // Buscar usuario por email
+                Log.d("StockViewModel", "Iniciando recolección de usuario con email: $email")
+                userRepository.getUserById(email).collect { user ->
+                    Log.i("StockViewModel", "User from repository: $user")
+                    state = state.copy(user = user)
+                }
+
+            } catch (e: Exception) {
+                Log.e("StockViewModel", "Error en init(): ${e.message}", e)
             }
         }
     }

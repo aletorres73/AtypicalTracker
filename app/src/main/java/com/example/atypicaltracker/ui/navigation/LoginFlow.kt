@@ -23,7 +23,7 @@ fun LoginFlow(navController: NavHostController) {
 
     LaunchedEffect(state.isLogged) {
         if (state.isLogged && !state.loading) {
-            navController.navigate(NavStock) {
+            navController.navigate(NavStock(state.email)) {
                 popUpTo(NavLogin) { inclusive = true }
             }
         }

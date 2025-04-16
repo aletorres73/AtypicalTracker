@@ -51,6 +51,7 @@ fun StockScreen(
     onStockClick: (String) -> Unit,
     onPdfGeneratorClick: (Boolean) -> Unit,
     onLogOutConfirm: () -> Unit,
+    email: String,
     vm: StockViewModel = hiltViewModel()
 ) {
     val query = vm.state.query
@@ -169,9 +170,9 @@ fun StockScreen(
 
             LaunchedEffect(state.selectedTabIndex, vm.state.isReadyListenerToRefresh) {
                 if (state.selectedTabIndex == 0)
-                    vm.init(true)
+                    vm.init(true, email)
                 else
-                    vm.init(false)
+                    vm.init(false, email)
             }
 
             Column(

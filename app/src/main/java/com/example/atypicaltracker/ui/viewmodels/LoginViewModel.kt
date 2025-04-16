@@ -18,7 +18,8 @@ class LoginViewModel @Inject constructor(private val authRepository: Authenticat
 
     data class UiState(
         val loading: Boolean = false,
-        val isLogged: Boolean = false
+        val isLogged: Boolean = false,
+        val email: String = "",
     )
 
     init {
@@ -27,7 +28,8 @@ class LoginViewModel @Inject constructor(private val authRepository: Authenticat
             state = if (getCurrentUser()) {
                 UiState(
                     loading = false,
-                    isLogged = true
+                    isLogged = true,
+                    email = authRepository.getUserEmail() ?: ""
                 )
             } else {
                 UiState(
@@ -52,7 +54,8 @@ class LoginViewModel @Inject constructor(private val authRepository: Authenticat
             val isLogged = authRepository.logUser(email, password)
             state = UiState(
                 loading = false,
-                isLogged = isLogged
+                isLogged = isLogged,
+                email = email
             )
             onResult(isLogged)
         }

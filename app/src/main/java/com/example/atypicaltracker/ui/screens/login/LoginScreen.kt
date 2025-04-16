@@ -22,41 +22,41 @@ import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    onLoginClickOk: () -> Unit,
+    onLoginClickOk: (email: String) -> Unit,
     onLoginClickFail: () -> Unit,
     vm: LoginViewModel,
     padding: PaddingValues
 ) {
     Screen {
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
+            Image(
+                painter = painterResource(id = R.drawable.atypical_icon),
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(modifier = Modifier.weight(1f))
-                Image(
-                    painter = painterResource(id = R.drawable.atypical_icon),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                )
-                Text(
-                    text = "ATYPICAL TRACKER",
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                GetLoginData(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    onLoginClickOk = onLoginClickOk,
-                    onLoginClickFail = onLoginClickFail,
-                    vm = vm
-                )
-                Spacer(modifier = Modifier.weight(1f))
-            }
+                    .clip(CircleShape)
+            )
+            Text(
+                text = "ATYPICAL TRACKER",
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            GetLoginData(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                onLoginClickOk = { email -> onLoginClickOk(email) },
+                onLoginClickFail = onLoginClickFail,
+                vm = vm
+            )
+            Spacer(modifier = Modifier.weight(1f))
+        }
     }
 }
 

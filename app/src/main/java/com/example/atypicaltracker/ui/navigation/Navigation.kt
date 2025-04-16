@@ -41,7 +41,8 @@ fun Navigation(activity: Activity) {
                 }
             }
         }
-        composable<NavStock> {
+        composable<NavStock> { backStackEntry ->
+            val userEmail = backStackEntry.toRoute<NavStock>().emailUser
             HandleBackPress(navController, activity)
             StockScreen(
                 onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
@@ -50,6 +51,7 @@ fun Navigation(activity: Activity) {
                     isOnSeason = seasonSelected
                     navController.navigate(PdfPreview)
                 },
+                email = userEmail
             )
         }
         composable<NavStockDetail> { backStackEntry ->

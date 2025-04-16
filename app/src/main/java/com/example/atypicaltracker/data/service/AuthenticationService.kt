@@ -40,5 +40,5 @@ class AuthenticationService @Inject constructor(firebaseService: FirebaseService
         }
     }
 
-
+    fun getUserEmail() = auth.currentUser?.email
 }
