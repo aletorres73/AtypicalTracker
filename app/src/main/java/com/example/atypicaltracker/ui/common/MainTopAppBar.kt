@@ -21,8 +21,6 @@ fun MainTopAppBar(
     onBack: () -> Unit = {},
     onActions: @Composable () -> Unit = {},
     isNavigationOn: Boolean = false,
-//    onSearchIconClick: () -> Unit = {},
-//    onSignOutUser: () -> Unit = {}
 ) {
     TopAppBar(
         title = {
@@ -34,22 +32,6 @@ fun MainTopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
             onActions()
-            /* if (!isNavigationOn) {
-                 IconButton(onClick = onSearchIconClick) {
-                     Icon(
-                         imageVector = Icons.Default.Search,
-                         contentDescription = stringResource(R.string.iconContentSearch),
- //                        tint = LightGreen25
-                     )
-                 }
-                 IconButton(onClick = onSignOutUser) {
-                     Icon(
-                         imageVector = Icons.AutoMirrored.Filled.Logout,
-                         contentDescription = "SignOut",
- //                        tint = LightGreen25
-                     )
-                 }
-             }*/
         },
         navigationIcon = {
             if (isNavigationOn) {

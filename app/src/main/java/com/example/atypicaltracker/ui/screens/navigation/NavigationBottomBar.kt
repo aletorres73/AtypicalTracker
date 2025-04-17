@@ -37,7 +37,7 @@ fun NavigationBottomBar() {
         ) {
             NavigationIcons(icon = Icons.Default.Home, description = "Inicio")
             NavigationIcons(icon = Icons.Default.Sell, description = "Pedidos")
-            NavigationIcons(icon = Icons.Default.Person, description = "Pedidos")
+            NavigationIcons(icon = Icons.Default.Person, description = "Clientes")
             NavigationIcons(icon = Icons.Default.Info, description = "Perfil")
         }
     }
