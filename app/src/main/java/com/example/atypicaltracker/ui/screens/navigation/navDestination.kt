@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.navigation
+package com.example.atypicaltracker.ui.screens.navigation
 
 import kotlinx.serialization.Serializable
 

@@ -73,7 +73,7 @@ class StockViewModel @Inject constructor(
 
                 // Buscar usuario por email
                 Log.d("StockViewModel", "Iniciando recolección de usuario con email: $email")
-                userRepository.getUserById(email).collect { user ->
+                userRepository.getUserByEmail(email).collect { user ->
                     Log.i("StockViewModel", "User from repository: $user")
                     state = state.copy(user = user)
                 }

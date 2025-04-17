@@ -19,7 +19,7 @@ class UsersService @Inject constructor(firebaseService: FirebaseService) {
 
     private val db: FirebaseFirestore = firebaseService.getFirebaseService()
 
-    fun getUserById(userEmail: String): Flow<RemoteResultUser> = flow {
+    fun getUserByEmail(userEmail: String): Flow<RemoteResultUser> = flow {
         val snapshot = db
             .collection(COLLECTION_USERS)
             .whereEqualTo(FIELD_USER_EMAIL, userEmail)

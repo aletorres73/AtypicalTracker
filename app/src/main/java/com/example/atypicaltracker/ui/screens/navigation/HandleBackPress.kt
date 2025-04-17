@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.navigation
+package com.example.atypicaltracker.ui.screens.navigation
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler

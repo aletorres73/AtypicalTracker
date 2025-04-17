@@ -51,7 +51,6 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                onLoginClickOk = { email -> onLoginClickOk(email) },
                 onLoginClickFail = onLoginClickFail,
                 vm = vm
             )

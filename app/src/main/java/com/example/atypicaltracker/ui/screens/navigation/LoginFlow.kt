@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.navigation
+package com.example.atypicaltracker.ui.screens.navigation
 
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
