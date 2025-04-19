@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
-import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.StockDetailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,11 +30,11 @@ fun StockDetailScreen(
     onBack: () -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    Screen {
         Scaffold(
             topBar = {
                 SockDetailScreenTopBar(scrollBehavior, stockName, onBack)
             },
+            bottomBar = { NavigationBottomBar() },
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { padding ->
             val state = vm.state
@@ -56,7 +56,6 @@ fun StockDetailScreen(
             }
             LoadingIndicator(enabled = state.loading)
         }
-    }
 }
 
 @Composable

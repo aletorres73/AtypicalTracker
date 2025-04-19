@@ -23,7 +23,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
-import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.StockViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,83 +53,82 @@ fun StockScreen(
         icon = Icons.AutoMirrored.Filled.Logout
     )
 
-    Screen {
-        Scaffold(
-            topBar = {
-                StockTopBar(
-                    isSearchBarVisible,
-                    query,
-                    scrollBehavior,
-                    onShowDialog = { showDialog = it },
-                    onCloseSearchBar = {
-                        vm.onSaveSearchBarVisibility(false)
-                        vm.onCleanQuery()
-                        vm.getCompleteList()
-                    },
-                    onQueryChangeSearchBar = { newQuery ->
-                        vm.saveQuery(newQuery)
-                        vm.filterList(newQuery)
-                    },
-                    onSaveSearchBarVisibility = { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) },
-                    onCleanQuerySearchBar = { vm.onCleanQuery() },
-                    onPdfGeneratorClick = {
-                        onPdfGeneratorClick(
-                            when (vm.state.selectedTabIndex) {
-                                0 -> true
-                                1 -> false
-                                else -> true
-                            }
-                        )
-                    }
-                )
-            },
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        ) { padding ->
-            val state = vm.state
-            val tabs = listOf("New Season", "Preview Season")
+    Scaffold(
+        topBar = {
+            StockTopBar(
+                isSearchBarVisible,
+                query,
+                scrollBehavior,
+                onShowDialog = { showDialog = it },
+                onCloseSearchBar = {
+                    vm.onSaveSearchBarVisibility(false)
+                    vm.onCleanQuery()
+                    vm.getCompleteList()
+                },
+                onQueryChangeSearchBar = { newQuery ->
+                    vm.saveQuery(newQuery)
+                    vm.filterList(newQuery)
+                },
+                onSaveSearchBarVisibility = { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) },
+                onCleanQuerySearchBar = { vm.onCleanQuery() },
+                onPdfGeneratorClick = {
+                    onPdfGeneratorClick(
+                        when (vm.state.selectedTabIndex) {
+                            0 -> true
+                            1 -> false
+                            else -> true
+                        }
+                    )
+                }
+            )
+        },
+        bottomBar = { NavigationBottomBar() },
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    ) { padding ->
+        val state = vm.state
+        val tabs = listOf("New Season", "Preview Season")
 
-            LaunchedEffect(state.selectedTabIndex, vm.state.isReadyListenerToRefresh) {
-                if (state.selectedTabIndex == 0)
-                    vm.init(true, email)
-                else
-                    vm.init(false, email)
+        LaunchedEffect(state.selectedTabIndex, vm.state.isReadyListenerToRefresh) {
+            if (state.selectedTabIndex == 0)
+                vm.init(true, email)
+            else
+                vm.init(false, email)
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            TabRow(selectedTabIndex = state.selectedTabIndex) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = state.selectedTabIndex == index,
+                        onClick = { vm.setSelectedTabIndex(index) },
+                        text = { Text(text = title) },
+                    )
+                }
             }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                TabRow(selectedTabIndex = state.selectedTabIndex) {
-                    tabs.forEachIndexed { index, title ->
-                        Tab(
-                            selected = state.selectedTabIndex == index,
-                            onClick = { vm.setSelectedTabIndex(index) },
-                            text = { Text(text = title) },
-                        )
+            if (state.lastUpdate.isNotEmpty())
+                Text(
+                    modifier = Modifier.padding(8.dp),
+                    text = "Última actualización: ${state.lastUpdate}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            when (state.selectedTabIndex) {
+                0 -> {
+                    ShowSeason(state) { name, id ->
+                        vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                        onStockClick(name)
+                        vm.saveStockId(id)
                     }
                 }
-                if (state.lastUpdate.isNotEmpty())
-                    Text(
-                        modifier = Modifier.padding(8.dp),
-                        text = "Última actualización: ${state.lastUpdate}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                when (state.selectedTabIndex) {
-                    0 -> {
-                        ShowSeason(state) { name, id ->
-                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                            onStockClick(name)
-                            vm.saveStockId(id)
-                        }
-                    }
 
-                    1 -> {
-                        ShowSeason(state) { name, id ->
-                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                            onStockClick(name)
-                            vm.saveStockId(id)
-                        }
+                1 -> {
+                    ShowSeason(state) { name, id ->
+                        vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                        onStockClick(name)
+                        vm.saveStockId(id)
                     }
                 }
             }

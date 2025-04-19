@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
@@ -21,24 +23,27 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-//            EnableTransparentStatusBar()
             AtypicalTrackerTheme {
-                Navigation(activity = this)
+                Navigation(
+                    activity = this@MainActivity,
+                    modifier = Modifier
+                        .fillMaxSize()
+                )
             }
         }
     }
+}
 
-    @Composable
-    private fun EnableTransparentStatusBar() {
-        val view = LocalView.current
-        val darkMode = isSystemInDarkTheme()
-        if (!view.isInEditMode) {
-            val window = (view.context as Activity).window
-            window.statusBarColor = Color.Transparent.toArgb()
-            window.navigationBarColor = Color.Transparent.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkMode
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars =
-                !darkMode
-        }
+@Composable
+private fun EnableTransparentStatusBar() {
+    val view = LocalView.current
+    val darkMode = isSystemInDarkTheme()
+    if (!view.isInEditMode) {
+        val window = (view.context as Activity).window
+        window.statusBarColor = Color.Transparent.toArgb()
+        window.navigationBarColor = Color.Transparent.toArgb()
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkMode
+        WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars =
+            !darkMode
     }
 }

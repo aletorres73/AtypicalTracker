@@ -29,7 +29,7 @@ import androidx.core.app.ShareCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
 import com.example.atypicaltracker.ui.common.LoadingIndicator
-import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.PdfGeneratorViewModel
 import com.github.barteksc.pdfviewer.PDFView
 
@@ -50,11 +50,11 @@ fun PdfScreen(
 
     LaunchedEffect(Unit) { vm.init(isOnSeaseon) }
 
-    Screen {
         Scaffold(
             topBar = {
                 PdfScreenTopBar(onBack)
-            }
+            },
+            bottomBar = { NavigationBottomBar() },
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -133,5 +133,4 @@ fun PdfScreen(
                 }
             }
         }
-    }
 }
