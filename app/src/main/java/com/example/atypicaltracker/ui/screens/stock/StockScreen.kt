@@ -33,6 +33,7 @@ fun StockScreen(
     onPdfGeneratorClick: (Boolean) -> Unit,
     onLogOutConfirm: () -> Unit,
     email: String,
+    onNavigation: (Any) -> Unit,
     vm: StockViewModel = hiltViewModel()
 ) {
     val query = vm.state.query
@@ -82,7 +83,7 @@ fun StockScreen(
                 }
             )
         },
-        bottomBar = { NavigationBottomBar() },
+        bottomBar = { NavigationBottomBar { route -> onNavigation(route) } },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     ) { padding ->
         val state = vm.state

@@ -23,7 +23,6 @@ import javax.inject.Inject
 @HiltViewModel
 class PdfGeneratorViewModel @Inject constructor(
     private val repository: StockRepository,
-//    private val pdfApiService: PdfApiService // Retrofit inyectado
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())

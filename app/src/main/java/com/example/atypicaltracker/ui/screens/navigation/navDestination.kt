@@ -6,13 +6,17 @@ import kotlinx.serialization.Serializable
 object NavSplash
 
 @Serializable
-data class NavStock(val emailUser: String)
+data class NavStock(val emailUser: String = "")
 
 @Serializable
-data class NavStockDetail(val stockName: String)
+data class NavUser(val emailUser: String = "")
+
+@Serializable
+data class NavStockDetail(val stockName: String = "")
 
 @Serializable
 object NavLogin
 
 @Serializable
 object PdfPreview
+

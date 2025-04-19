@@ -25,7 +25,9 @@ import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 
 @Composable
-fun NavigationBottomBar() {
+fun NavigationBottomBar(
+    onNavigationRoute: (Any) -> Unit = {}
+) {
     BottomAppBar(
         containerColor = AtypicalTheme.colorScheme.onPrimary
     ) {
@@ -35,17 +37,33 @@ fun NavigationBottomBar() {
                 .padding(8.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            NavigationIcons(icon = Icons.Default.Home, description = "Inicio")
-            NavigationIcons(icon = Icons.Default.Sell, description = "Pedidos")
-            NavigationIcons(icon = Icons.Default.Person, description = "Clientes")
-            NavigationIcons(icon = Icons.Default.Info, description = "Perfil")
+            NavigationIcons(
+                icon = Icons.Default.Home,
+                description = "Inventario",
+                onClickNavigationIcon = { onNavigationRoute(NavStock) })
+            NavigationIcons(
+                icon = Icons.Default.Sell,
+                description = "Pedidos",
+                onClickNavigationIcon = {})
+            NavigationIcons(
+                icon = Icons.Default.Person,
+                description = "Clientes",
+                onClickNavigationIcon = {})
+            NavigationIcons(
+                icon = Icons.Default.Info,
+                description = "Perfil",
+                onClickNavigationIcon = { onNavigationRoute(NavUser) })
         }
     }
 }
 
 @Composable
-fun NavigationIcons(icon: ImageVector, description: String) {
-    IconButton(onClick = {}, modifier = Modifier.size(64.dp)) {
+fun NavigationIcons(
+    icon: ImageVector,
+    description: String,
+    onClickNavigationIcon: () -> Unit
+) {
+    IconButton(onClick = { onClickNavigationIcon() }, modifier = Modifier.size(64.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(imageVector = icon, contentDescription = description)
             Text(text = description, style = MaterialTheme.typography.labelSmall)

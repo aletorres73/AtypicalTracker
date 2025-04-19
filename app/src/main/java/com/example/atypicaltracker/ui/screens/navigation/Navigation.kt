@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,6 +20,7 @@ import com.example.atypicaltracker.ui.screens.detail.StockDetailScreen
 import com.example.atypicaltracker.ui.screens.preview.PdfScreen
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
 import com.example.atypicaltracker.ui.screens.stock.StockScreen
+import com.example.atypicaltracker.ui.screens.user.UserScreen
 import kotlinx.coroutines.delay
 
 @Composable
@@ -57,7 +59,24 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                     isOnSeason = seasonSelected
                     navController.navigate(PdfPreview)
                 },
-                email = userEmail
+                email = userEmail,
+                onNavigation = { route ->
+                    navigationBottomBar(route, navController, userEmail)
+                }
+            )
+        }
+
+        composable<NavUser> { backStackEntry ->
+            val userEmail = backStackEntry.toRoute<NavUser>().emailUser
+            UserScreen(
+                userEmail = userEmail,
+                onNavigationBottomBar = { route ->
+                    navigationBottomBar(
+                        route,
+                        navController,
+                        userEmail
+                    )
+                }
             )
         }
 
@@ -80,6 +99,17 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
     }
 
+}
+
+private fun navigationBottomBar(
+    route: Any,
+    navController: NavHostController,
+    userEmail: String
+) {
+    when (route) {
+        NavStock -> navController.navigate(NavStock(userEmail))
+        NavUser -> navController.navigate(NavUser(userEmail))
+    }
 }
 
 
