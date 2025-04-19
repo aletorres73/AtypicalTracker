@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
-import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.theme.Screen
 import com.example.atypicaltracker.ui.viewmodels.StockDetailViewModel
 
@@ -34,12 +33,7 @@ fun StockDetailScreen(
     Screen {
         Scaffold(
             topBar = {
-                MainTopAppBar(
-                    scrollBehavior = scrollBehavior,
-                    title = stockName,
-                    onBack = { onBack() },
-                    isNavigationOn = true
-                )
+                SockDetailScreenTopBar(scrollBehavior, stockName, onBack)
             },
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { padding ->

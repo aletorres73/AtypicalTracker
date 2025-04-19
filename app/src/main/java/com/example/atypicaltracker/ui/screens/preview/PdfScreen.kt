@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -30,7 +29,6 @@ import androidx.core.app.ShareCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
 import com.example.atypicaltracker.ui.common.LoadingIndicator
-import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.theme.Screen
 import com.example.atypicaltracker.ui.viewmodels.PdfGeneratorViewModel
 import com.github.barteksc.pdfviewer.PDFView
@@ -55,12 +53,7 @@ fun PdfScreen(
     Screen {
         Scaffold(
             topBar = {
-                MainTopAppBar(
-                    title = "Generar Reporte Stock",
-                    isNavigationOn = true,
-                    onBack = { onBack() },
-                    scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
-                )
+                PdfScreenTopBar(onBack)
             }
         ) { padding ->
             Column(
