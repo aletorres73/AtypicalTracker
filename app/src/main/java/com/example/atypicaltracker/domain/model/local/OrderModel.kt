@@ -1,0 +1,35 @@
+package com.example.atypicaltracker.domain.model.local
+
+import com.google.firebase.firestore.PropertyName
+
+data class OrderModel(
+    val id: String,
+    val clientId: String,
+    val comments: List<String>,
+    val deliveryTime: String,
+    val date: String,
+    val orderDetail: List<OrderDetailModel>,
+    val isEmpty: Boolean,
+    val inProgress: Boolean
+)
+
+data class OrderRemoteResult(
+    @get:PropertyName("ID")
+    @set:PropertyName("ID")
+    var id: String = "",
+    @get:PropertyName("ID CLIENTE")
+    @set:PropertyName("ID CLIENTE")
+    var clientId: String = "",
+    @get:PropertyName("COMENTARIOS")
+    @set:PropertyName("COMENTARIOS")
+    var comments: List<String> = listOf(),
+    @get:PropertyName("PLAZO DE ENTREGA")
+    @set:PropertyName("PLAZO DE ENTREGA")
+    var deliveryTime: String = "",
+    @get:PropertyName("FECHA")
+    @set:PropertyName("FECHA")
+    var date: String = "",
+    @get:PropertyName("ARTICULOS")
+    @set:PropertyName("ARTICULOS")
+    var orderDetail: List<OrderDetailRemoteResult> = listOf()
+)

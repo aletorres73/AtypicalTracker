@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStock
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStockDetail
 import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -12,7 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class StockService @Inject constructor(firebaseService: FirebaseService) {
+class StockService @Inject constructor(private val db: FirebaseFirestore) {
     companion object {
         const val COLLECTION_STOCK_DETAIL = "stock"
         const val COLLECTION_STOCK = "articles"
@@ -22,8 +23,6 @@ class StockService @Inject constructor(firebaseService: FirebaseService) {
         val OBJECT_STOCK = RemoteResultStock::class.java
         val OBJECT_STOCK_DETAIL = RemoteResultStockDetail::class.java
     }
-
-    private val db = firebaseService.getFirebaseService()
 
     suspend fun getStockDetailCollection(id: String): List<RemoteResultStockDetail> {
         return try {

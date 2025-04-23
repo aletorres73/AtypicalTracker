@@ -10,14 +10,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class UsersService @Inject constructor(firebaseService: FirebaseService) {
+class UsersService @Inject constructor(private val db: FirebaseFirestore) {
     companion object {
         const val COLLECTION_USERS = "Usuarios"
         const val FIELD_USER_EMAIL = "EMAIL"
         val OBJECT_USER = RemoteResultUser::class.java
     }
-
-    private val db: FirebaseFirestore = firebaseService.getFirebaseService()
 
     fun getUserByEmail(userEmail: String): Flow<RemoteResultUser> = flow {
         val snapshot = db

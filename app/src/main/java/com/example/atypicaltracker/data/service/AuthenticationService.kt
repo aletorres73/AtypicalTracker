@@ -1,12 +1,11 @@
 package com.example.atypicaltracker.data.service
 
 import android.util.Log
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-class AuthenticationService @Inject constructor(firebaseService: FirebaseService) {
-
-    private val auth = firebaseService.getAuthenticationService()
+class AuthenticationService @Inject constructor(private val auth: FirebaseAuth) {
 
     fun getCurrentUser(): Boolean {
         val currentUser = auth.currentUser
