@@ -31,5 +31,12 @@ data class OrderRemoteResult(
     var date: String = "",
     @get:PropertyName("ARTICULOS")
     @set:PropertyName("ARTICULOS")
-    var orderDetail: List<OrderDetailRemoteResult> = listOf()
+    var orderDetail: List<OrderDetailRemoteResult> = listOf(),
+    @get:PropertyName("VACIO")
+    @set:PropertyName("VACIO")
+    var isEmpty: Boolean = true,
+    @get:PropertyName("EN PROCESO")
+    @set:PropertyName("EN PROCESO")
+    var inProgress: Boolean = false
+
 )

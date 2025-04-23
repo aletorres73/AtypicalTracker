@@ -9,14 +9,19 @@ import javax.inject.Singleton
 @Singleton
 class OrderRepository @Inject constructor(private val service: OrderService) {
 
-    private var newOrder = OrderRemoteResult()
+    private var currentOrder = OrderRemoteResult()
 
-    fun loadingNewOrder(order: OrderRemoteResult) {
-        newOrder = order
-        Log.d("StockRepository", "Current order: $newOrder")
-//        dbOrder.loadingNewOrder(order)
+    suspend fun setNewOrder(order: OrderRemoteResult): Boolean {
+        currentOrder = order
+        Log.d("StockRepository", "Current order: $currentOrder")
+        return service.setNewOrder(currentOrder)
     }
 
-    fun getCurrentOrder() = newOrder
+    suspend fun updateOrder(currentOrder: Map<String, Any>, id: String): Boolean {
+        Log.d("StockRepository", "Updating order: $currentOrder")
+        return service.updateOrder(currentOrder, id)
+    }
+
+    fun getCurrentOrder() = currentOrder
 
 }

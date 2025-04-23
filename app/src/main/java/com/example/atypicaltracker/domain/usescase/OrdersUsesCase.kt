@@ -10,24 +10,15 @@ import javax.inject.Inject
 class OrdersUseCase @Inject constructor(
     private val repository: OrderRepository
 ) {
-    fun loadOrMergeOrder(order: OrderModel) {
-        val currentOrder = repository.getCurrentOrder().toDomain()
-
-        val finalOrder = if (!currentOrder.isEmpty) {
-            currentOrder.copy(
-                id = order.id.ifEmpty { currentOrder.id },
-                clientId = order.clientId.ifEmpty { currentOrder.clientId },
-                comments = order.comments.ifEmpty { currentOrder.comments },
-                deliveryTime = order.deliveryTime.ifEmpty { currentOrder.deliveryTime },
-                date = order.date.ifEmpty { currentOrder.date },
-                orderDetail = order.orderDetail.ifEmpty { currentOrder.orderDetail }
-            )
-        } else {
-            order
-        }
-
-        repository.loadingNewOrder(finalOrder.toRemoteResult())
+    suspend fun loadOrMergeOrder(currentOrder: OrderModel): Boolean {
+        return if (!currentOrder.isEmpty) {
+            val dataMap = currentOrder.toRemoteResult().toNonEmptyMap()
+            repository.updateOrder(dataMap, currentOrder.id)
+        } else
+            repository.setNewOrder(currentOrder.toRemoteResult())
     }
+
+    fun getCurrentOrder() = repository.getCurrentOrder().toDomain()
 
     private fun OrderModel.toRemoteResult() = OrderRemoteResult(
         id = id,
@@ -57,6 +48,32 @@ class OrdersUseCase @Inject constructor(
             inProgress = id.isNotEmpty() || comments.isNotEmpty() || orderDetailList.isNotEmpty()
         )
     }
+
+    private fun OrderRemoteResult.toNonEmptyMap(): Map<String, Any> {
+        val map = mutableMapOf<String, Any>()
+        if (id.isNotEmpty()) map["ID"] = id
+        if (clientId.isNotEmpty()) map["ID CLIENTE"] = clientId
+        if (comments.isNotEmpty()) map["COMENTARIOS"] = comments
+        if (deliveryTime.isNotEmpty()) map["PLAZO DE ENTREGA"] = deliveryTime
+        if (date.isNotEmpty()) map["FECHA"] = date
+        if (orderDetail.isNotEmpty()) map["ARTICULOS"] = orderDetail.map { it.toNonEmptyMap() }
+
+        map["VACIO"] = isEmpty
+        map["EN PROCESO"] = inProgress
+
+        return map
+    }
+
+    private fun OrderDetailRemoteResult.toNonEmptyMap(): Map<String, Any> {
+        val map = mutableMapOf<String, Any>()
+
+        if (article.isNotEmpty()) map["ARTICULO"] = article
+        if (quantity > 0) map["CANTIDAD"] = quantity
+        if (color.isNotEmpty()) map["COLOR"] = color
+
+        return map
+    }
+
 
     private fun OrderDetailRemoteResult.toDomain() = OrderDetailModel(
         article = article,
