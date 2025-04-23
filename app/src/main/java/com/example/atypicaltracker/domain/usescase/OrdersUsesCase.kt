@@ -1,6 +1,6 @@
 package com.example.atypicaltracker.domain.usescase
 
-import com.example.atypicaltracker.data.repository.StockRepository
+import com.example.atypicaltracker.data.repository.OrderRepository
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderDetailRemoteResult
 import com.example.atypicaltracker.domain.model.local.OrderModel
@@ -8,7 +8,7 @@ import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
 import javax.inject.Inject
 
 class OrdersUseCase @Inject constructor(
-    private val repository: StockRepository
+    private val repository: OrderRepository
 ) {
     fun loadOrMergeOrder(order: OrderModel) {
         val currentOrder = repository.getCurrentOrder().toDomain()
