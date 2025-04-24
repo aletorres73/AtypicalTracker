@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.navigation
+package com.example.atypicaltracker.ui.screens.login
 
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -10,7 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import com.example.atypicaltracker.ui.screens.login.LoginScreen
+import com.example.atypicaltracker.ui.screens.navigation.NavLogin
+import com.example.atypicaltracker.ui.screens.navigation.NavStock
 import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 import kotlinx.coroutines.launch
 

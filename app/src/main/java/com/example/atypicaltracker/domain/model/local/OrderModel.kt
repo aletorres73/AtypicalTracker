@@ -5,12 +5,15 @@ import com.google.firebase.firestore.PropertyName
 data class OrderModel(
     val id: String,
     val clientId: String,
+    val userId: String,
     val comments: List<String>,
     val deliveryTime: String,
     val date: String,
     val orderDetail: List<OrderDetailModel>,
     val isEmpty: Boolean,
-    val inProgress: Boolean
+    val inProgress: Boolean,
+    val isFinished: Boolean,
+    val isPending: Boolean
 )
 
 data class OrderRemoteResult(
@@ -37,6 +40,14 @@ data class OrderRemoteResult(
     var isEmpty: Boolean = true,
     @get:PropertyName("EN PROCESO")
     @set:PropertyName("EN PROCESO")
-    var inProgress: Boolean = false
-
+    var inProgress: Boolean = false,
+    @get:PropertyName("FINALIZADO")
+    @set:PropertyName("FINALIZADO")
+    var isFinished: Boolean = false,
+    @get:PropertyName("PENDIENTE")
+    @set:PropertyName("PENDIENTE")
+    var isPending: Boolean = true,
+    @get:PropertyName("ID USUARIO")
+    @set:PropertyName("ID USUARIO")
+    var userId: String = ""
 )

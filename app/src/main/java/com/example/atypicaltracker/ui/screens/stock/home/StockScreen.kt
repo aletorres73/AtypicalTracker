@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.stock
+package com.example.atypicaltracker.ui.screens.stock.home
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

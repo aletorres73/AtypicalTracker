@@ -17,9 +17,10 @@ class OrderRepository @Inject constructor(private val service: OrderService) {
         return service.setNewOrder(currentOrder)
     }
 
-    suspend fun updateOrder(currentOrder: Map<String, Any>, id: String): Boolean {
-        Log.d("StockRepository", "Updating order: $currentOrder")
-        return service.updateOrder(currentOrder, id)
+    suspend fun updateOrder(order: Map<String, Any>, id: String): Boolean {
+        Log.d("StockRepository", "Updating order: $order")
+        Log.d("StockRepository", "New current order: $currentOrder")
+        return service.updateOrder(order, id)
     }
 
     fun getCurrentOrder() = currentOrder

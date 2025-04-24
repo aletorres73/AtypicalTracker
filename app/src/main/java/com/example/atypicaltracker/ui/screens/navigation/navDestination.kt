@@ -12,6 +12,9 @@ data class NavStock(val emailUser: String = "")
 data class NavUser(val emailUser: String = "")
 
 @Serializable
+object NavOrders
+
+@Serializable
 data class NavStockDetail(val stockName: String = "")
 
 @Serializable

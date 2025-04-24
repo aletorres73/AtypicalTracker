@@ -16,10 +16,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.atypicaltracker.ui.screens.detail.StockDetailScreen
-import com.example.atypicaltracker.ui.screens.preview.PdfScreen
+import com.example.atypicaltracker.ui.screens.login.LoginFlow
+import com.example.atypicaltracker.ui.screens.orders.home.OrdersScreen
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
-import com.example.atypicaltracker.ui.screens.stock.StockScreen
+import com.example.atypicaltracker.ui.screens.stock.detail.StockDetailScreen
+import com.example.atypicaltracker.ui.screens.stock.home.StockScreen
+import com.example.atypicaltracker.ui.screens.stock.preview.PdfScreen
 import com.example.atypicaltracker.ui.screens.user.UserScreen
 import kotlinx.coroutines.delay
 
@@ -31,7 +33,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = NavSplash
+        startDestination = NavOrders
     ) {
         composable<NavSplash> {
             SplashScreen {
@@ -96,6 +98,9 @@ fun Navigation(activity: Activity, modifier: Modifier) {
             PdfScreen(isOnSeason) {
                 navController.popBackStack()
             }
+        }
+        composable<NavOrders> {
+            OrdersScreen()
         }
     }
 

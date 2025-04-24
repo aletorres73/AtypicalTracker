@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.stock
+package com.example.atypicaltracker.ui.screens.stock.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn

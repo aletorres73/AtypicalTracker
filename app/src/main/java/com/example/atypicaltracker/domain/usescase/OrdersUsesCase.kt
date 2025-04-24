@@ -10,9 +10,10 @@ import javax.inject.Inject
 class OrdersUseCase @Inject constructor(
     private val repository: OrderRepository
 ) {
-    suspend fun loadOrMergeOrder(currentOrder: OrderModel): Boolean {
+    suspend fun loadOrMergeOrder(newOrder: OrderModel): Boolean {
+        val currentOrder = repository.getCurrentOrder().toDomain()
         return if (!currentOrder.isEmpty) {
-            val dataMap = currentOrder.toRemoteResult().toNonEmptyMap()
+            val dataMap = currentOrder.toRemoteResult().toNonEmptyMap(currentOrder)
             repository.updateOrder(dataMap, currentOrder.id)
         } else
             repository.setNewOrder(currentOrder.toRemoteResult())
@@ -45,11 +46,14 @@ class OrdersUseCase @Inject constructor(
             date = date,
             orderDetail = orderDetailList,
             isEmpty = id.isEmpty(),
-            inProgress = id.isNotEmpty() || comments.isNotEmpty() || orderDetailList.isNotEmpty()
+            inProgress = id.isNotEmpty() || comments.isNotEmpty() || orderDetailList.isNotEmpty(),
+            userId = userId,
+            isFinished = isFinished,
+            isPending = isPending
         )
     }
 
-    private fun OrderRemoteResult.toNonEmptyMap(): Map<String, Any> {
+    private fun OrderRemoteResult.toNonEmptyMap(currentOrder: OrderModel): Map<String, Any> {
         val map = mutableMapOf<String, Any>()
         if (id.isNotEmpty()) map["ID"] = id
         if (clientId.isNotEmpty()) map["ID CLIENTE"] = clientId

@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.preview
+package com.example.atypicaltracker.ui.screens.stock.preview
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler

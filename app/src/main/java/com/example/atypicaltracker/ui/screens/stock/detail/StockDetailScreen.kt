@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.detail
+package com.example.atypicaltracker.ui.screens.stock.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

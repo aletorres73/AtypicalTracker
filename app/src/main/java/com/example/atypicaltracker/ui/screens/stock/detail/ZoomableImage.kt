@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.detail
+package com.example.atypicaltracker.ui.screens.stock.detail
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState

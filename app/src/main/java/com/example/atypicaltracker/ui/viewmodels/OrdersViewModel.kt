@@ -29,15 +29,21 @@ class OrdersViewModel @Inject constructor(
             date = "",
             orderDetail = listOf(),
             isEmpty = true,
-            inProgress = false
+            inProgress = false,
+            userId = "",
+            isFinished = false,
+            isPending = true
         ),
+        val orderList: MutableList<OrderModel> = mutableListOf(),
+        val selectedTabIndex: Int = 0,
         val errorMessage: String? = null
     )
 
     fun saveOrder(order: OrderModel) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorMessage = null) }
-            val success = ordersUseCase.loadOrMergeOrder(order)
+//            val success = ordersUseCase.loadOrMergeOrder(order)
+            val success = setNewOrder(order)
             _state.update {
                 it.copy(
                     isLoading = false,
@@ -45,6 +51,14 @@ class OrdersViewModel @Inject constructor(
                     errorMessage = if (!success) "Error al guardar el pedido" else null
                 )
             }
+        }
+    }
+
+    private fun setNewOrder(order: OrderModel): Boolean {
+        return try {
+            _state.value.orderList.add(order)
+        } catch (e: Exception) {
+            false
         }
     }
 }

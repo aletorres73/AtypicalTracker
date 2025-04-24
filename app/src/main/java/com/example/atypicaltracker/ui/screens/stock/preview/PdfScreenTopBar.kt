@@ -1,4 +1,4 @@
-package com.example.atypicaltracker.ui.screens.preview
+package com.example.atypicaltracker.ui.screens.stock.preview
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
