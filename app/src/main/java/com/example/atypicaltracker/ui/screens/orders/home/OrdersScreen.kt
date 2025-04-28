@@ -40,7 +40,10 @@ import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrdersScreen(onNavigation: (Any) -> Unit = {}) {
+fun OrdersScreen(
+    onNavigation: (Any) -> Unit = {},
+    onSetNewOrderClick: () -> Unit = {}
+) {
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
@@ -70,7 +73,7 @@ fun OrdersScreen(onNavigation: (Any) -> Unit = {}) {
         floatingActionButton = {
             FloatingActionButton(
                 shape = CircleShape,
-                onClick = { /*TODO*/ },
+                onClick = { onSetNewOrderClick() },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Agregar pedido")

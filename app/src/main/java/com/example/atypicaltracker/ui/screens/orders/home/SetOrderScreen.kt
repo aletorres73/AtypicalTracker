@@ -46,6 +46,7 @@ import java.time.format.DateTimeFormatter
 fun SetOrderScreen(
     onClientSelect: () -> Unit = {},
     onArticleSelect: () -> Unit = {},
+    onBackPressed: () -> Unit = {},
     onSaveOrder: (OrderModel) -> Unit = {}
 ) {
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
@@ -58,7 +59,7 @@ fun SetOrderScreen(
             TopAppBar(
                 title = { Text("Nuevo pedido", fontSize = 18.sp) },
                 navigationIcon = {
-                    IconButton(onClick = { /*TODO*/ }) {
+                    IconButton(onClick = { onBackPressed(/*todo: verification dialog*/) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back to order screen",
@@ -128,7 +129,7 @@ fun SetOrderScreen(
                 singleLine = false,
                 maxLines = 3,
                 colors = OutlinedTextFieldDefaults.colors().copy(
-                    focusedTextColor = AtypicalTheme.colorScheme.onSurface,
+                    focusedTextColor = AtypicalTheme.colorScheme.onPrimary,
                     unfocusedTextColor = AtypicalTheme.colorScheme.surfaceVariant,
                     unfocusedLabelColor = AtypicalTheme.colorScheme.surfaceVariant,
                 )

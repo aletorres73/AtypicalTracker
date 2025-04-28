@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.navigation
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.atypicaltracker.ui.screens.login.LoginFlow
 import com.example.atypicaltracker.ui.screens.orders.home.OrdersScreen
+import com.example.atypicaltracker.ui.screens.orders.home.SetOrderScreen
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
 import com.example.atypicaltracker.ui.screens.stock.detail.StockDetailScreen
 import com.example.atypicaltracker.ui.screens.stock.home.StockScreen
@@ -95,9 +97,19 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavOrders> {
-            OrdersScreen { route ->
-                navigationBottomBar(route, navController, userEmail)
-            }
+            OrdersScreen(
+                onSetNewOrderClick = { navController.navigate(NavSetOrder) },
+                onNavigation = { route ->
+                    navigationBottomBar(route, navController, userEmail)
+                }
+            )
+        }
+
+        composable<NavSetOrder> {
+            SetOrderScreen(
+                onBackPressed = { navController.popBackStack() },
+                onSaveOrder = { Log.i("SetOrderScreen", "onSaveOrder $it") }
+            )
         }
 
         composable<NavLogin> {
