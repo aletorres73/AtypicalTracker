@@ -13,7 +13,7 @@ data class OrderModel(
     val isEmpty: Boolean,
     val inProgress: Boolean,
     val isFinished: Boolean,
-    val isPending: Boolean
+    val isPending: Boolean //agregar una variable el estado de la orden
 )
 
 data class OrderRemoteResult(

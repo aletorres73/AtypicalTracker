@@ -1,17 +1,23 @@
 package com.example.atypicaltracker.ui.screens.orders.home
 
 import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -27,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 
@@ -36,6 +44,22 @@ fun OrdersScreen() {
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
+
+    val orderList = (1..5).map {
+        OrderModel(
+            id = "00$it",
+            clientId = "C0$it",
+            comments = listOf(),
+            userId = "U$it",
+            deliveryTime = "0$it/05/2025",
+            date = "25/04/2025",
+            orderDetail = emptyList(),
+            isEmpty = false,
+            inProgress = false,
+            isFinished = false,
+            isPending = true,
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -47,7 +71,7 @@ fun OrdersScreen() {
             FloatingActionButton(
                 shape = CircleShape,
                 onClick = { /*TODO*/ },
-                containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Agregar pedido")
             }
@@ -72,10 +96,51 @@ fun OrdersScreen() {
                 }
             }
             Box(contentAlignment = Alignment.Center) {
-                LazyColumn() {
+                LazyColumn(
+                    modifier = Modifier.padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(orderList, key = { it.id }) {
+                        OrderCard(order = it)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun OrderCard(order: OrderModel) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            InfoText(text = "Pedido:", value = order.id)
+            InfoText(text = "Cliente:", value = order.clientId)
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            InfoText(text = "Fecha:", value = order.date)
+            InfoText(text = "Entrega:", value = order.deliveryTime)
+        }
+    }
+    HorizontalDivider()
+}
+
+@Composable
+fun InfoText(text: String, value: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = text, style = MaterialTheme.typography.titleSmall)
+        Text(text = value, modifier = Modifier.padding(start = 8.dp))
     }
 }
 
