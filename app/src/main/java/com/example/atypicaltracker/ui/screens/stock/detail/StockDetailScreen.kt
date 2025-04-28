@@ -27,6 +27,7 @@ import com.example.atypicaltracker.ui.viewmodels.StockDetailViewModel
 fun StockDetailScreen(
     vm: StockDetailViewModel = hiltViewModel(),
     stockName: String,
+    onNavigation: (Any) -> Unit = {},
     onBack: () -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -34,7 +35,7 @@ fun StockDetailScreen(
             topBar = {
                 SockDetailScreenTopBar(scrollBehavior, stockName, onBack)
             },
-            bottomBar = { NavigationBottomBar() },
+            bottomBar = { NavigationBottomBar { onNavigation(it) } },
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { padding ->
             val state = vm.state

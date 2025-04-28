@@ -29,11 +29,12 @@ import kotlinx.coroutines.delay
 fun Navigation(activity: Activity, modifier: Modifier) {
     val navController = rememberNavController()
     var isOnSeason by rememberSaveable { mutableStateOf(false) }
+    var userEmail by rememberSaveable { mutableStateOf("") }
 
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = NavOrders
+        startDestination = NavSplash
     ) {
         composable<NavSplash> {
             SplashScreen {
@@ -52,7 +53,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavStock> { backStackEntry ->
-            val userEmail = backStackEntry.toRoute<NavStock>().emailUser
+            userEmail = backStackEntry.toRoute<NavStock>().emailUser
             HandleBackPress(navController, activity)
             StockScreen(
                 onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
@@ -69,7 +70,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavUser> { backStackEntry ->
-            val userEmail = backStackEntry.toRoute<NavUser>().emailUser
+            userEmail = backStackEntry.toRoute<NavUser>().emailUser
             UserScreen(
                 userEmail = userEmail,
                 onNavigationBottomBar = { route ->
@@ -86,8 +87,17 @@ fun Navigation(activity: Activity, modifier: Modifier) {
             val stockDetail = backStackEntry.toRoute<NavStockDetail>()
             StockDetailScreen(
                 stockName = stockDetail.stockName,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onNavigation = { route ->
+                    navigationBottomBar(route, navController, userEmail)
+                }
             )
+        }
+
+        composable<NavOrders> {
+            OrdersScreen { route ->
+                navigationBottomBar(route, navController, userEmail)
+            }
         }
 
         composable<NavLogin> {
@@ -99,9 +109,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                 navController.popBackStack()
             }
         }
-        composable<NavOrders> {
-            OrdersScreen()
-        }
+
     }
 
 }
@@ -114,6 +122,7 @@ private fun navigationBottomBar(
     when (route) {
         NavStock -> navController.navigate(NavStock(userEmail))
         NavUser -> navController.navigate(NavUser(userEmail))
+        NavOrders -> navController.navigate(NavOrders)
     }
 }
 

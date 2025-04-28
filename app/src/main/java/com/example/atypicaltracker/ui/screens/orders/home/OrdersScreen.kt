@@ -40,7 +40,7 @@ import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrdersScreen() {
+fun OrdersScreen(onNavigation: (Any) -> Unit = {}) {
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
@@ -65,7 +65,7 @@ fun OrdersScreen() {
         topBar = {
             OrdersTopBar(scrollBehavior)
         },
-        bottomBar = { NavigationBottomBar() },
+        bottomBar = { NavigationBottomBar { onNavigation(it) } },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         floatingActionButton = {
             FloatingActionButton(
