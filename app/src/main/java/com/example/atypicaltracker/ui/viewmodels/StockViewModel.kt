@@ -36,30 +36,32 @@ class StockViewModel @Inject constructor(
         val selectedTabIndex: Int = 0,
         val lastUpdate: String = "",
         val isReadyListenerToRefresh: Boolean = false
-
     )
 
-    fun setSelectedTabIndex(index: Int) {
-        state = state.copy(selectedTabIndex = index)
+    fun setSelectedTabIndex(index: Int, email: String) {
+        if (index == 0)
+            init(true, email, index)
+        else
+            init(false, email, index)
     }
 
-    fun init(onSeason: Boolean, email: String) {
+    fun init(onSeason: Boolean, email: String, index: Int) {
+        state = state.copy(loading = true, selectedTabIndex = index)
         viewModelScope.launch {
             try {
                 state = state.copy(
-                    loading = true,
                     dataList = repository.fetchStockBySeason(onSeason),
                     lastUpdate = repository.lastUpdateDate()
                 )
+                if (state.dataList.isNotEmpty()) {
+                    state = state.copy(
+                        loading = false,
+                        stock = state.dataList,
+                        isReadyListenerToRefresh = false,
+                    )
+                }
 
-                // Stock inicial
-                state = state.copy(
-                    loading = false,
-                    stock = state.dataList,
-                    isReadyListenerToRefresh = false
-                )
-
-                // Escuchar actualizaciones del stock en paralelo
+                // Escuchar actualizaciones en paralelo
                 launch {
                     repository.lastUpdateListener().collect { result ->
                         if (result.isNotEmpty()) {
@@ -71,10 +73,7 @@ class StockViewModel @Inject constructor(
                     }
                 }
 
-                // Buscar usuario por email
-                Log.d("StockViewModel", "Iniciando recolección de usuario con email: $email")
                 userRepository.getUserByEmail(email).collect { user ->
-                    Log.i("StockViewModel", "User from repository: $user")
                     state = state.copy(user = user)
                 }
 
@@ -93,38 +92,37 @@ class StockViewModel @Inject constructor(
         filterList(state.query)
     }
 
-    fun isQueryEmpty() = state.query == TextFieldValue()
+    fun isQueryEmpty() = state.query.text.isEmpty()
 
     fun onSaveSearchBarVisibility(value: Boolean) {
         state = state.copy(isSearchBarVisible = value)
     }
 
     fun saveStockId(key: String) {
-        viewModelScope.launch { repository.saveStockId(key) } // probar sin scope
-    }
-
-    fun filterList(query: TextFieldValue) { //probar sin scope
         viewModelScope.launch {
-            if (query.text.isNotEmpty()) {
-                state = state.copy(loading = true)
-                val listAux = state.dataList
-                    .filter { it.name.lowercase().contains(query.text.lowercase()) }
-                state = state.copy(
-                    loading = false,
-                    stock = listAux
-                )
-            } else {
-                state = state.copy(
-                    loading = false,
-                    stock = state.dataList
-                )
-            }
+            repository.saveStockId(key)
         }
     }
 
-    fun getCompleteList() { //probar sin scope
+    fun filterList(query: TextFieldValue) {
         viewModelScope.launch {
             state = state.copy(loading = true)
+            val filtered = if (query.text.isNotEmpty()) {
+                state.dataList.filter {
+                    it.name.lowercase().contains(query.text.lowercase())
+                }
+            } else {
+                state.dataList
+            }
+            state = state.copy(
+                loading = false,
+                stock = filtered
+            )
+        }
+    }
+
+    fun getCompleteList() {
+        viewModelScope.launch {
             state = state.copy(
                 loading = false,
                 stock = state.dataList
@@ -132,7 +130,7 @@ class StockViewModel @Inject constructor(
         }
     }
 
-    fun signOut() {//probar sin scope
+    fun signOut() {
         viewModelScope.launch {
             authRepository.signOutUser()
         }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.viewmodels.StockViewModel
 
 @Composable
@@ -15,7 +14,6 @@ fun ShowSeason(
     state: StockViewModel.UiState,
     callback: (name: String, id: String) -> Unit
 ) {
-    LoadingIndicator(enabled = state.loading)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(120.dp),
         contentPadding = PaddingValues(4.dp),
