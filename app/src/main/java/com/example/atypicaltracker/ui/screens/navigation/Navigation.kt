@@ -36,7 +36,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = NavSplash
+        startDestination = NavSetOrder
     ) {
         composable<NavSplash> {
             SplashScreen {

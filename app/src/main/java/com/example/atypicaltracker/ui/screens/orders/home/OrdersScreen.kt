@@ -52,6 +52,7 @@ fun OrdersScreen(
         OrderModel(
             id = "00$it",
             clientId = "C0$it",
+            name = "Cliente $it",
             comments = listOf(),
             userId = "U$it",
             deliveryTime = "0$it/05/2025",

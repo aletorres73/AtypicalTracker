@@ -3,23 +3,22 @@ package com.example.atypicaltracker.ui.screens.orders.home
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -30,7 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,10 +50,27 @@ fun SetOrderScreen(
     onBackPressed: () -> Unit = {},
     onSaveOrder: (OrderModel) -> Unit = {}
 ) {
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    val newOrder by remember {
+        mutableStateOf(
+            OrderModel(
+                id = "001",
+                clientId = "C01",
+                name = "Nombre cliente",
+                comments = listOf(),
+                userId = "U01",
+                deliveryTime = "01/05/2025",
+                date = "25/04/2025",
+                orderDetail = emptyList(),
+                isEmpty = false,
+                inProgress = false,
+                isFinished = false,
+                isPending = true
+            )
+        )
+    }
+
+    val selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var comments by remember { mutableStateOf("") }
-    var selectedClient by remember { mutableStateOf<String?>(null) }
-    var selectedArticles by remember { mutableStateOf<List<String>>(emptyList()) }
 
     Scaffold(
         topBar = {
@@ -65,6 +83,19 @@ fun SetOrderScreen(
                             contentDescription = "Back to order screen",
                         )
                     }
+                },
+                actions = {
+                    Text(
+                        "Enviar",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { onSaveOrder(newOrder) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Send order"
+                        )
+                    }
                 }
             )
         }
@@ -74,50 +105,57 @@ fun SetOrderScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val paddingComponent = 6.dp
             // Fecha de carga
             Text(
                 text = "Fecha de carga:  ${selectedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
                 style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = paddingComponent)
+                modifier = Modifier.padding(paddingComponent)
             )
             // Seleccionar Cliente
             val modifierOutlinedButton = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = paddingComponent)
-            val colorOutlinedButton = ButtonDefaults.outlinedButtonColors().copy(
-                contentColor = AtypicalTheme.colorScheme.onSurface,
-                containerColor = AtypicalTheme.colorScheme.surface
-            )
-            OutlinedButton(
-                onClick = onClientSelect,
-                modifier = modifierOutlinedButton,
-                colors = colorOutlinedButton
-            ) {
-                Text(selectedClient ?: "Seleccionar cliente")
-                Spacer(modifier = Modifier.height(8.dp))
-                Icon(
-                    imageVector = Icons.Filled.AddCircleOutline,
-                    contentDescription = "add client"
+            val colorOutlinedButton = ButtonDefaults.outlinedButtonColors()
+                .copy(
+                    contentColor = AtypicalTheme.colorScheme.onSurface,
+                    containerColor = AtypicalTheme.colorScheme.surface
                 )
-            }
-            // Seleccionar Artículos
-            OutlinedButton(
-                onClick = onArticleSelect,
-                modifier = modifierOutlinedButton,
-                colors = colorOutlinedButton
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = paddingComponent),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                val text = if (selectedArticles.isEmpty()) {
-                    "Agregar artículos"
-                } else {
-                    "Artículos seleccionados: ${selectedArticles.size}"
+                Text("Razón Social:")
+                Text(newOrder.name, fontWeight = FontWeight.SemiBold)
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(
+                        imageVector = Icons.Filled.AddCircleOutline,
+                        contentDescription = "add client"
+                    )
                 }
-                Text(text)
-                Spacer(modifier = Modifier.height(8.dp))
-                Icon(imageVector = Icons.Filled.AddCircleOutline, contentDescription = "add client")
             }
+            HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = paddingComponent),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Articulos:")
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(
+                        imageVector = Icons.Filled.AddCircleOutline,
+                        contentDescription = "add client"
+                    )
+                }
+            }
+            HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
             // Comentarios
             OutlinedTextField(
                 value = comments,
@@ -130,35 +168,11 @@ fun SetOrderScreen(
                 maxLines = 3,
                 colors = OutlinedTextFieldDefaults.colors().copy(
                     focusedTextColor = AtypicalTheme.colorScheme.onPrimary,
+                    focusedLabelColor = AtypicalTheme.colorScheme.surface,
                     unfocusedTextColor = AtypicalTheme.colorScheme.surfaceVariant,
                     unfocusedLabelColor = AtypicalTheme.colorScheme.surfaceVariant,
                 )
             )
-            // Botón de guardar
-            Button(
-                onClick = {
-                    onSaveOrder(
-                        OrderModel(
-                            id = "001",
-                            clientId = "C01",
-                            comments = listOf(),
-                            userId = "U01",
-                            deliveryTime = "01/05/2025",
-                            date = "25/04/2025",
-                            orderDetail = emptyList(),
-                            isEmpty = false,
-                            inProgress = false,
-                            isFinished = false,
-                            isPending = true
-                        )
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = paddingComponent)
-            ) {
-                Text("Enviar pedido")
-            }
         }
     }
 }

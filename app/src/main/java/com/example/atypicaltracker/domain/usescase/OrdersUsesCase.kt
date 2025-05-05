@@ -41,6 +41,7 @@ class OrdersUseCase @Inject constructor(
         return OrderModel(
             id = id,
             clientId = clientId,
+            name = name,
             comments = comments,
             deliveryTime = deliveryTime,
             date = date,
