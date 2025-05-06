@@ -13,21 +13,27 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,20 +41,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
 import com.example.atypicaltracker.ui.theme.Screen
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetOrderScreen(
-    onClientSelect: () -> Unit = {},
-    onArticleSelect: () -> Unit = {},
+//    vm : StockViewModel= hiltViewModel(),
     onBackPressed: () -> Unit = {},
-    onSaveOrder: (OrderModel) -> Unit = {}
+    onSaveOrder: (OrderModel) -> Unit = {},
 ) {
     val newOrder by remember {
         mutableStateOf(
@@ -71,6 +78,8 @@ fun SetOrderScreen(
 
     val selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var comments by remember { mutableStateOf("") }
+    var isSetClient by remember { mutableStateOf(false) }
+    var isSetArticles by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -107,6 +116,9 @@ fun SetOrderScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            SetClientBottomSheet(isSetClient) { isSetClient = false }
+            SetArticlesBottomSheet(isSetArticles) { isSetArticles = false }
+
             val paddingComponent = 6.dp
             // Fecha de carga
             Text(
@@ -115,14 +127,6 @@ fun SetOrderScreen(
                 modifier = Modifier.padding(paddingComponent)
             )
             // Seleccionar Cliente
-            val modifierOutlinedButton = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = paddingComponent)
-            val colorOutlinedButton = ButtonDefaults.outlinedButtonColors()
-                .copy(
-                    contentColor = AtypicalTheme.colorScheme.onSurface,
-                    containerColor = AtypicalTheme.colorScheme.surface
-                )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -132,7 +136,7 @@ fun SetOrderScreen(
             ) {
                 Text("Razón Social:")
                 Text(newOrder.name, fontWeight = FontWeight.SemiBold)
-                IconButton(onClick = { /*TODO*/ }) {
+                IconButton(onClick = { isSetClient = true }) {
                     Icon(
                         imageVector = Icons.Filled.AddCircleOutline,
                         contentDescription = "add client"
@@ -148,7 +152,7 @@ fun SetOrderScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Articulos:")
-                IconButton(onClick = { /*TODO*/ }) {
+                IconButton(onClick = { isSetArticles = true }) {
                     Icon(
                         imageVector = Icons.Filled.AddCircleOutline,
                         contentDescription = "add client"
@@ -186,6 +190,107 @@ fun SetOrderBottomSheetPreview() {
             SetOrderScreen(
                 onSaveOrder = { Log.i("SetOrderBottomSheetPreview", "onSaveOrder $it") }
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetClientBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    if (enabled) {
+        ModalBottomSheet(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = AtypicalTheme.colorScheme.surfaceVariant,
+            onDismissRequest = {
+                scope.launch {
+                    sheetState.hide()
+                    onDismissRequest()
+                }
+            },
+            sheetState = sheetState
+        ) {
+            var input by remember { mutableStateOf("") }
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text("Razón Social") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Find client",
+                    )
+                }
+
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    if (enabled) {
+        ModalBottomSheet(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = AtypicalTheme.colorScheme.surfaceVariant,
+            onDismissRequest = {
+                scope.launch {
+                    sheetState.hide()
+                    onDismissRequest()
+                }
+            },
+            sheetState = sheetState
+        ) {
+            val contentPadding = 8.dp
+            var input by remember { mutableStateOf("") }
+            var onSeason by remember { mutableStateOf(false) }
+            val articleList = emptyList<OrderDetailModel>()
+
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text("Buscar artículo") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Find article",
+                    )
+                }
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = contentPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Articulos:", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                InputChip(
+                    selected = onSeason,
+                    onClick = { onSeason = !onSeason },
+                    label = { Text("Temporada actual") },
+                    colors = InputChipDefaults.inputChipColors().copy(
+                        selectedLabelColor = AtypicalTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = AtypicalTheme.colorScheme.onPrimary,
+                        selectedContainerColor = AtypicalTheme.colorScheme.primary,
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "Check season",
+                        )
+                    }
+                )
+            }
         }
     }
 }
