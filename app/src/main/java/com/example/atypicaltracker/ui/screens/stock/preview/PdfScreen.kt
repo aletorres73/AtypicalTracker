@@ -50,87 +50,92 @@ fun PdfScreen(
 
     LaunchedEffect(Unit) { vm.init(isOnSeaseon) }
 
-        Scaffold(
-            topBar = {
-                PdfScreenTopBar(onBack)
-            },
-            bottomBar = { NavigationBottomBar() },
-        ) { padding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(padding),
-                horizontalAlignment = Alignment.CenterHorizontally
+    Scaffold(
+        topBar = {
+            PdfScreenTopBar(onBack)
+        },
+        bottomBar = { NavigationBottomBar() },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(padding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Button(
+                onClick = { vm.generatePdf(context) },
+                enabled = state.value.stockDetails.isNotEmpty() && state.value.stockItems.isNotEmpty()
             ) {
-                Button(
-                    onClick = { vm.generatePdf(context) },
-                    enabled = state.value.stockDetails.isNotEmpty() && state.value.stockItems.isNotEmpty()
-                ) {
-                    Text("Generar pdf")
+                Text("Generar pdf")
+            }
+
+            when (val status = pdfStatus.value) {
+                is PdfGenerationStatus.Generating -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        Text("Generando PDF, por favor espere…")
+                    }
                 }
 
-                when (val status = pdfStatus.value) {
-                    is PdfGenerationStatus.Generating -> {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                        ) {
-                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                            Spacer(Modifier.height(8.dp))
-                            Text("Generando PDF, por favor espere…")
-                        }
-                    }
-
-                    is PdfGenerationStatus.Success -> {
-                        val uri = status.uri
-                        Box {
-                            AndroidView(
-                                factory = { ctx ->
-                                    PDFView(ctx, null).apply {
-                                        fromUri(uri)
-                                            .enableSwipe(true)
-                                            .load()
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .align(Alignment.TopCenter)
-                                    .padding(16.dp)
-                            )
-                            Button(
-                                modifier = Modifier.align(Alignment.BottomCenter),
-                                onClick = {
-                                    val shareIntent = ShareCompat.IntentBuilder(context)
-                                        .setType("application/pdf")
-                                        .setStream(uri)
-                                        .setChooserTitle("Compartir reporte de stock")
-                                        .createChooserIntent()
-                                        .apply {
-                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }
-                                    context.startActivity(shareIntent)
+                is PdfGenerationStatus.Success -> {
+                    val uri = status.uri
+                    Box {
+                        AndroidView(
+                            factory = { ctx ->
+                                PDFView(ctx, null).apply {
+                                    fromUri(uri)
+                                        .enableSwipe(true)
+                                        .load()
                                 }
-                            ) {
-                                Text("Compartir pdf")
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .align(Alignment.TopCenter)
+                                .padding(16.dp)
+                        )
+                        Button(
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            onClick = {
+                                val shareIntent = ShareCompat.IntentBuilder(context)
+                                    .setType("application/pdf")
+                                    .setStream(uri)
+                                    .setChooserTitle("Compartir reporte de stock")
+                                    .createChooserIntent()
+                                    .apply {
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                context.startActivity(shareIntent)
                             }
+                        ) {
+                            Text("Compartir pdf")
                         }
                     }
+                }
 
-                    is PdfGenerationStatus.Error -> {
-                        Text("Ocurrió un error: ${status.message}", color = Color.Red)
-                    }
+                is PdfGenerationStatus.Error -> {
+                    Text("Ocurrió un error: ${status.message}", color = Color.Red)
+                }
 
-                    PdfGenerationStatus.Idle -> {
-                        LoadingIndicator(state.value.isLoading)
-                        LazyColumn {
-                            items(items = state.value.itemsPdf, key = { it.id }) { item ->
-                                StockItemRow(item.name, item.color, item.image, item.stock)
-                            }
+                PdfGenerationStatus.Idle -> {
+                    LoadingIndicator(state.value.isLoading)
+                    LazyColumn {
+                        items(items = state.value.itemsPdf, key = { it.id }) { item ->
+                            StockItemRow(
+                                name = item.name,
+                                color = item.color,
+                                image = item.image,
+                                stock = item.stock,
+                            )
                         }
                     }
                 }
             }
         }
+    }
 }

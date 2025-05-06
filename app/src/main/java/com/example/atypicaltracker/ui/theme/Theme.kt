@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat
 private val LightColorScheme = lightColorScheme(
     primary = DarkGreen100,
     onPrimary = LightGreen200,
+    onPrimaryContainer = LightGreen100,
     inversePrimary = DarkGreen200,
     secondary = DarkGreen200,
     onSecondary = LightGreen200,
