@@ -1,16 +1,17 @@
 package com.example.atypicaltracker.ui.screens.orders.home
 
 import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,10 +20,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.sharp.AddCircleOutline
-import androidx.compose.material.icons.sharp.RemoveCircleOutline
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +35,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,14 +49,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.atypicaltracker.domain.entities.Images
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
-import com.example.atypicaltracker.domain.model.local.StockDetail
-import com.example.atypicaltracker.ui.screens.stock.preview.StockItemRow
+import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
 import com.example.atypicaltracker.ui.theme.Screen
@@ -247,7 +249,7 @@ fun SetClientBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(/*skipPartiallyExpanded = true*/)
+    val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
 
     if (enabled) {
@@ -277,9 +279,18 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Find article",
+                        contentDescription = "Find client",
                     )
-                }
+                },
+                trailingIcon = {
+                    IconButton(onClick = { /*TODO limpiar busqueda*/ }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = "Clear query",
+                        )
+                    }
+                },
+                singleLine = true,
             )
             Row(
                 modifier = Modifier
@@ -287,8 +298,7 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
                     .padding(horizontal = contentPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Articulos:", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-
+                Text("Modelos:", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 InputChip(
                     selected = onSeason,
                     onClick = { onSeason = !onSeason },
@@ -306,55 +316,48 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
                     }
                 )
             }
-            LazyColumn(
+            val list = (1..5).map {
+                StockModel(
+                    id = "S0$it",
+                    name = "Articulo $it",
+                    image = Images.Empty.url,
+                )
+            }
+            val carouselState =
+                rememberCarouselState(itemCount = { list.size }, initialItem = 0)
+
+            HorizontalMultiBrowseCarousel(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(contentPadding)
-            ) {
-                val list = (1..10).map {
-                    StockDetail(
-                        id = "Articulo $it",
-                        idStock = "00$it",
-                        color = "Color $it",
-                        production = 10,
-                        stock = 5,
-                        image = Images.Empty.url,
-                        notDispatched = 5
-                    )
-                }
-
-                items(list, key = { it.idStock }) { article ->
-                    StockItemRow(
-                        name = article.idStock,
-                        color = article.color,
-                        image = article.image,
-                        stock = article.stock,
-                        production = article.production,
-                        notDispatched = article.notDispatched,
-                        cardColor = CardDefaults.cardColors().copy(
-                            containerColor = AtypicalTheme.colorScheme.onPrimaryContainer
-                        ),
-                        contentScale = ContentScale.Crop,
-                        imageModifier = Modifier
-                            .size(80.dp)
-                            .aspectRatio(3f / 4f)
-                            .clip(RoundedCornerShape(8.dp)),
-                        addContent = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                IconButton(onClick = {/*TODO click en +*/ }) {
-                                    Icon(Icons.Sharp.AddCircleOutline, null)
-                                }
-
-                                /*todo agregar cantidad de pares*/
-
-                                IconButton(onClick = {/*TODO click en -*/ }) {
-                                    Icon(Icons.Sharp.RemoveCircleOutline, null)
-                                }
-                            }
-                        }
+                    .padding(vertical = 16.dp, horizontal = 2.dp),
+                state = carouselState,
+                preferredItemWidth = 150.dp,
+                itemSpacing = 2.dp
+            ) { page ->
+                Column(
+                    modifier = Modifier
+                        .clickable(onClick = {/*todo mostrar dialog para colores*/ }),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier.size(150.dp), // 🔁 Reducido para que entre en 100.dp de alto
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = list[page].image,
+                            contentDescription = list[page].id,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = list[page].name,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

@@ -29,9 +29,9 @@ import com.example.atypicaltracker.ui.theme.AtypicalTheme
 fun StockItemRow(
     modifier: Modifier = Modifier,
     name: String,
-    color: String,
+    color: String = "",
     image: String,
-    stock: Int,
+    stock: Int = 0,
     production: Int = 0,
     notDispatched: Int = 0,
     contentScale: ContentScale = ContentScale.Crop,
@@ -63,7 +63,10 @@ fun StockItemRow(
             )
             Spacer(Modifier.width(16.dp))
             // Contenido: nombre + tabla de módulos
-            Column {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.Start
+            ) {
                 // Nombre
                 Row {
                     Text(
@@ -71,12 +74,14 @@ fun StockItemRow(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.width(48.dp))
-                    Text(
-                        text = color,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    if (color.isNotEmpty()) {
+                        Spacer(Modifier.width(48.dp))
+                        Text(
+                            text = color,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
                 addContent()
                 // Encabezado de tabla
@@ -87,11 +92,12 @@ fun StockItemRow(
                     modifier = rowModifier,
                 ) {
                     val weight = 1f
-                    Column(modifier = Modifier.weight(weight)) {
-                        Text("Stock", fontWeight = FontWeight.SemiBold, style = textStyle)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.primary)
-                        Text("$stock", fontWeight = FontWeight.Normal, style = textStyle)
-                    }
+                    if (stock != 0)
+                        Column(modifier = Modifier.weight(weight)) {
+                            Text("Stock", fontWeight = FontWeight.SemiBold, style = textStyle)
+                            HorizontalDivider(color = MaterialTheme.colorScheme.primary)
+                            Text("$stock", fontWeight = FontWeight.Normal, style = textStyle)
+                        }
                     if (production != 0)
                         Column(modifier = Modifier.weight(weight)) {
                             Text("Producción", fontWeight = FontWeight.SemiBold, style = textStyle)
