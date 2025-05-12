@@ -71,6 +71,7 @@ class PdfGeneratorViewModel @Inject constructor(
             try {
                 val itemsToSend = _state.value.itemsPdf
                 Log.d("PDF", "Enviando items: ${itemsToSend.joinToString { it.name }}")
+                Log.d("PDF", "Tamaño en bytes: ${itemsToSend.sumOf { it.image.length }}")
                 val response = repository.sendItemsToGeneratePdf(itemsToSend)
                 if (response.isSuccessful) {
                     Log.d("PDF", "PDF generado exitosamente")
@@ -94,7 +95,7 @@ class PdfGeneratorViewModel @Inject constructor(
                             PdfGenerationStatus.Error("El cuerpo del PDF está vacío.")
                     }
                 } else {
-                    _pdfStatus.value = PdfGenerationStatus.Error("Error: ${response.code()}")
+                    _pdfStatus.value = PdfGenerationStatus.Error("${response.code()}")
                 }
 
             } catch (e: Exception) {

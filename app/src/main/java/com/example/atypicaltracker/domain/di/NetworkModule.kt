@@ -21,7 +21,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "https://pdf-generator-api-quk3.onrender.com/"
+    //    private const val BASE_URL = "https://pdf-generator-api-quk3.onrender.com/"
+    private const val BASE_URL = "http://10.0.2.2:8000/"
 
     @Provides
     @Singleton
@@ -39,8 +40,8 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
-            .connectTimeout(60, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS)  // ⏳ Espera para recibir la respuesta
+            .connectTimeout(300, TimeUnit.SECONDS)
+            .readTimeout(300, TimeUnit.SECONDS)  // ⏳ Espera para recibir la respuesta
             .writeTimeout(120, TimeUnit.SECONDS) // ⏳ Espera para enviar el cuerpo (JSON largo)
             .build()
     }

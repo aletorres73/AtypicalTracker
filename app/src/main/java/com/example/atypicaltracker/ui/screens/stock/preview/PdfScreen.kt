@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,10 +32,9 @@ import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.PdfGeneratorViewModel
 import com.github.barteksc.pdfviewer.PDFView
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfScreen(
-    isOnSeaseon: Boolean,
+    isOnSeason: Boolean,
     vm: PdfGeneratorViewModel = hiltViewModel(),
     onBack: () -> Unit
 ) {
@@ -48,7 +46,7 @@ fun PdfScreen(
         vm.resetPdfStatus()
     }
 
-    LaunchedEffect(Unit) { vm.init(isOnSeaseon) }
+    LaunchedEffect(Unit) { vm.init(isOnSeason) }
 
     Scaffold(
         topBar = {
