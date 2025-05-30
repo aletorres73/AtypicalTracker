@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.domain.di
 
+import com.example.atypicaltracker.data.service.HTMLPreviewService
 import com.example.atypicaltracker.data.service.PdfApiService
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
@@ -21,7 +22,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    //    private const val BASE_URL = "https://pdf-generator-api-quk3.onrender.com/"
+    //        private const val BASE_URL = "https://pdf-generator-api-quk3.onrender.com/"
     private const val BASE_URL = "http://10.0.2.2:8000/"
 
     @Provides
@@ -60,5 +61,11 @@ object NetworkModule {
     @Singleton
     fun providePdfApiService(retrofit: Retrofit): PdfApiService {
         return retrofit.create(PdfApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providesHTMLPreviewService(retrofit: Retrofit): HTMLPreviewService {
+        return retrofit.create(HTMLPreviewService::class.java)
     }
 }

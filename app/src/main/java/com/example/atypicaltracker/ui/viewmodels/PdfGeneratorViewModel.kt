@@ -11,6 +11,10 @@ import com.example.atypicaltracker.domain.entities.ItemPdf
 import com.example.atypicaltracker.domain.entities.PdfGenerationStatus
 import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.domain.model.remote.HTMLApiModel
+import com.example.atypicaltracker.domain.model.remote.Prices
+import com.example.atypicaltracker.domain.model.remote.StockColorGroup
+import com.example.atypicaltracker.domain.model.remote.StockSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -35,44 +39,70 @@ class PdfGeneratorViewModel @Inject constructor(
         val stockItems: List<StockModel> = emptyList(),
         val stockDetails: List<StockDetail> = emptyList(),
         val itemsPdf: List<ItemPdf> = emptyList(),
+        val htmlItems: List<HTMLApiModel> = emptyList(),
         val isLoading: Boolean = false
     )
 
     fun init(isOnSeason: Boolean) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
+
             val stockItems = getStockItems(isOnSeason)
             val stockDetails = getStockDetails(stockItems)
-            val itemsPdf = stockItems.flatMap { stock ->
-                stockDetails
-                    .filter { it.id == stock.id }
-                    .map { detail ->
-                        ItemPdf(
-                            id = detail.idStock,
-                            name = stock.name,
-                            color = detail.color,
-                            image = if (detail.image.isEmpty() || detail.image == "Sin imagen") Images.Empty.url else detail.image,
-                            stock = detail.stock
-                        )
-                    }
+
+            val htmlItems = stockItems.map { stock ->
+                val detailsForStock = stockDetails.filter { it.id == stock.id }
+
+                val stockByColors = detailsForStock.map { detail ->
+                    StockColorGroup(
+                        color = detail.color,
+                        size = listOf(  // Si necesitás múltiples talles, deberías mapear una lista acá
+                            StockSize(
+                                size = 0, // No tenés información de talle, así que se pone un default
+                                quantity = detail.stock
+                            )
+                        ),
+                        first = false,
+                        imageUrl = if (detail.image.isEmpty() || detail.image == "Sin imagen") Images.Empty.url else detail.image,
+                        imageName = detail.color
+                    )
+                }
+
+                HTMLApiModel(
+                    id = stock.id,
+                    name = stock.name,
+                    brand = "", // Ajustá según tu lógica
+                    prices = Prices(
+                        retail = stock.price.toDouble(),
+                        wholesale = (stock.price * 0.6).toInt().toDouble() // Ejemplo de cálculo
+                    ),
+                    category = "",
+                    gender = "",
+                    stockByColors = stockByColors
+                )
             }
+
             _state.value = _state.value.copy(
                 stockItems = stockItems,
                 stockDetails = stockDetails,
-                itemsPdf = itemsPdf,
+                htmlItems = htmlItems, // Asegurate de tener este campo en tu UiState
                 isLoading = false
             )
+            _state.value.htmlItems.forEach {
+                Log.d("HTML", "$it")
+            }
         }
     }
 
-    fun generatePdf(context: Context) {
+    //    fun generatePdf(context: Context) {
+    fun generateHtml(context: Context) {
         viewModelScope.launch {
             _pdfStatus.value = PdfGenerationStatus.Generating
             try {
-                val itemsToSend = _state.value.itemsPdf
-                Log.d("PDF", "Enviando items: ${itemsToSend.joinToString { it.name }}")
-                Log.d("PDF", "Tamaño en bytes: ${itemsToSend.sumOf { it.image.length }}")
-                val response = repository.sendItemsToGeneratePdf(itemsToSend)
+                val itemsToSend = _state.value.htmlItems
+                /*                Log.d("PDF", "Enviando items: ${itemsToSend.joinToString { it.name }}")
+                                Log.d("PDF", "Tamaño en bytes: ${itemsToSend.sumOf { it.image.length }}")*/
+                val response = repository.sendItemsToGenerateHtml(itemsToSend)
                 if (response.isSuccessful) {
                     Log.d("PDF", "PDF generado exitosamente")
                     val inputStream = response.body()?.byteStream()
@@ -106,6 +136,20 @@ class PdfGeneratorViewModel @Inject constructor(
         }
     }
 
+    /*    fun generateHtml(context: Context) {
+            viewModelScope.launch {
+                viewModelScope.launch {
+                    val htmlContent = repository.sendItemsToGenerateHtml(_state.value.htmlItems)
+                    if (htmlContent != null) {
+                        Log.d("HTML", "HTML : $htmlContent")
+                    } else {
+                        Log.w("HTML", "No se pudo generar el HTML")
+                    }
+                }
+
+            }
+        }*/
+
     fun resetPdfStatus() {
         _pdfStatus.value = PdfGenerationStatus.Idle
     }
@@ -119,7 +163,7 @@ class PdfGeneratorViewModel @Inject constructor(
                 .map { stock ->
                     async {
                         runCatching {
-                            repository.fetchStockDetail(stock.id).filter { it.stock != 0 }
+                            repository.fetchStockDetail(stock.id)/*.filter { it.stock != 0 }*/
                         }.getOrElse { emptyList() }
                     }
                 }

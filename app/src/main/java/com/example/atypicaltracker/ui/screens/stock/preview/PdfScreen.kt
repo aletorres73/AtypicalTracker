@@ -61,10 +61,12 @@ fun PdfScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(
-                onClick = { vm.generatePdf(context) },
+                onClick = { /*vm.generatePdf(context)*/
+                    vm.generateHtml(context)
+                },
                 enabled = state.value.stockDetails.isNotEmpty() && state.value.stockItems.isNotEmpty()
             ) {
-                Text("Generar pdf")
+                Text("Generar HTML")
             }
 
             when (val status = pdfStatus.value) {
