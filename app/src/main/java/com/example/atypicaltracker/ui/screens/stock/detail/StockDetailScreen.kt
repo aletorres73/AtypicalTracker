@@ -31,32 +31,32 @@ fun StockDetailScreen(
     onBack: () -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-        Scaffold(
-            topBar = {
-                SockDetailScreenTopBar(scrollBehavior, stockName, onBack)
-            },
-            bottomBar = { NavigationBottomBar { onNavigation(it) } },
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        ) { padding ->
-            val state = vm.state
+    Scaffold(
+        topBar = {
+            SockDetailScreenTopBar(scrollBehavior, stockName, onBack)
+        },
+        bottomBar = { NavigationBottomBar { onNavigation(it) } },
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    ) { padding ->
+        val state = vm.state
 
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(padding)
+        ) {
+            ArticleInfo(state.articleInfo)
+            LazyColumn(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(padding)
+                    .fillMaxSize()
             ) {
-                ArticleInfo(state.articleInfo)
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                ) {
-                    items(state.stock, key = { it.idStock }) {
-                        StockDetailItem(stock = it)
-                    }
+                items(state.stock, key = { it.idStock }) {
+                    StockDetailItem(stock = it)
                 }
             }
-            LoadingIndicator(enabled = state.loading)
         }
+        LoadingIndicator(enabled = state.loading)
+    }
 }
 
 @Composable

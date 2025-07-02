@@ -3,6 +3,10 @@ package com.example.atypicaltracker.data.repository
 import android.util.Log
 import com.example.atypicaltracker.data.service.OrderService
 import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
+import com.example.atypicaltracker.domain.model.local.StockDetail
+import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.domain.model.remote.toStockDetailModel
+import com.example.atypicaltracker.domain.model.remote.toStockModel
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,6 +25,14 @@ class OrderRepository @Inject constructor(private val service: OrderService) {
         Log.d("StockRepository", "Updating order: $order")
         Log.d("StockRepository", "New current order: $currentOrder")
         return service.updateOrder(order, id)
+    }
+
+    suspend fun getStock(onSeason: Boolean): List<StockModel> {
+        return service.getStock(onSeason).map { it.toStockModel() }
+    }
+
+    suspend fun getStockById(id: String): List<StockDetail> {
+        return service.getStockById(id).map { it.toStockDetailModel() }
     }
 
     fun getCurrentOrder() = currentOrder

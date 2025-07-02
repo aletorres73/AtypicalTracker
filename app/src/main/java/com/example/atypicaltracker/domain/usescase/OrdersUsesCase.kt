@@ -10,6 +10,10 @@ import javax.inject.Inject
 class OrdersUseCase @Inject constructor(
     private val repository: OrderRepository
 ) {
+    suspend fun getStock(onSeason: Boolean) = repository.getStock(onSeason)
+
+    suspend fun getStockById(id: String) = repository.getStockById(id)
+
     suspend fun loadOrMergeOrder(newOrder: OrderModel): Boolean {
         val currentOrder = repository.getCurrentOrder().toDomain()
         return if (!currentOrder.isEmpty) {
@@ -41,7 +45,7 @@ class OrdersUseCase @Inject constructor(
         return OrderModel(
             id = id,
             clientId = clientId,
-            name = name,
+            clientName = clientName,
             comments = comments,
             deliveryTime = deliveryTime,
             date = date,

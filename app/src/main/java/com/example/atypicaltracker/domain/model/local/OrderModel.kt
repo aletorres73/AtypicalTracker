@@ -5,7 +5,7 @@ import com.google.firebase.firestore.PropertyName
 data class OrderModel(
     val id: String,
     val clientId: String,
-    val name: String,
+    val clientName: String,
     val userId: String,
     val comments: List<String>,
     val deliveryTime: String,
@@ -24,9 +24,9 @@ data class OrderRemoteResult(
     @get:PropertyName("ID CLIENTE")
     @set:PropertyName("ID CLIENTE")
     var clientId: String = "",
-    @get:PropertyName("NOMBRE")
-    @set:PropertyName("NOMBRE")
-    var name: String = "",
+    @get:PropertyName("NOMBRE CLIENTE")
+    @set:PropertyName("NOMBRE CLIENTE")
+    var clientName: String = "",
     @get:PropertyName("COMENTARIOS")
     @set:PropertyName("COMENTARIOS")
     var comments: List<String> = listOf(),

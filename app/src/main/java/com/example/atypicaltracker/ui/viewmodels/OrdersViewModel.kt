@@ -24,7 +24,7 @@ class OrdersViewModel @Inject constructor(
         val current: OrderModel = OrderModel(
             id = "",
             clientId = "",
-            name = "",
+            clientName = "",
             comments = listOf(),
             deliveryTime = "",
             date = "",

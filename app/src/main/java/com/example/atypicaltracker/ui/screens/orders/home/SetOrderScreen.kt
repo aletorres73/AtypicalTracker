@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.orders.home
 
-import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,7 +42,10 @@ import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,20 +53,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.atypicaltracker.domain.entities.Images
-import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
-import com.example.atypicaltracker.domain.model.local.StockModel
+import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
-import com.example.atypicaltracker.ui.theme.AtypicalTrackerTheme
-import com.example.atypicaltracker.ui.theme.Screen
+import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -68,16 +74,17 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetOrderScreen(
-//    vm : StockViewModel= hiltViewModel(),
+    vm: SetOrderViewModel = hiltViewModel(),
     onBackPressed: () -> Unit = {},
     onSaveOrder: (OrderModel) -> Unit = {},
 ) {
+    val state = vm.state.collectAsState()
     val newOrder by remember {
         mutableStateOf(
             OrderModel(
                 id = "001",
                 clientId = "C01",
-                name = "Nombre cliente",
+                clientName = "Nombre cliente",
                 comments = listOf(),
                 userId = "U01",
                 deliveryTime = "01/05/2025",
@@ -94,7 +101,7 @@ fun SetOrderScreen(
     val selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var comments by remember { mutableStateOf("") }
     var isSetClient by remember { mutableStateOf(false) }
-    var isSetArticles by remember { mutableStateOf(false) }
+    var isSetArticles by remember { mutableStateOf(true) }
 
     Scaffold(
         topBar = {
@@ -132,7 +139,14 @@ fun SetOrderScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SetClientBottomSheet(isSetClient) { isSetClient = false }
-            SetArticlesBottomSheet(isSetArticles) { isSetArticles = false }
+            SetArticlesBottomSheet(
+                state,
+                isSetArticles,
+                onDismissRequest = { isSetArticles = false },
+                onArticleSelected = { vm.getStockById(it) },
+                onSeasonSelected = { vm.setOnSeason(it) },
+                setCurrentName = { vm.setCurrentName(it) },
+            )
 
             val paddingComponent = 6.dp
             // Fecha de carga
@@ -150,7 +164,7 @@ fun SetOrderScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Razón Social:")
-                Text(newOrder.name, fontWeight = FontWeight.SemiBold)
+                Text(newOrder.clientName, fontWeight = FontWeight.SemiBold)
                 IconButton(onClick = { isSetClient = true }) {
                     Icon(
                         imageVector = Icons.Filled.AddCircleOutline,
@@ -196,19 +210,6 @@ fun SetOrderScreen(
     }
 }
 
-
-@Preview
-@Composable
-fun SetOrderBottomSheetPreview() {
-    AtypicalTrackerTheme {
-        Screen {
-            SetOrderScreen(
-                onSaveOrder = { Log.i("SetOrderBottomSheetPreview", "onSaveOrder $it") }
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetClientBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
@@ -248,9 +249,23 @@ fun SetClientBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState()
+fun SetArticlesBottomSheet(
+    state: State<SetOrderViewModel.UiState>,
+    enabled: Boolean,
+    onDismissRequest: () -> Unit,
+    onArticleSelected: (String) -> Unit,
+    onSeasonSelected: (Boolean) -> Unit,
+    setCurrentName: (String) -> Unit
+) {
+    val contentPadding = 6.dp
+    var input by remember { mutableStateOf("") }
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+
+    var articleSelected by remember { mutableIntStateOf(0) }
+    var stockSelected by remember { mutableIntStateOf(0) }
+
 
     if (enabled) {
         ModalBottomSheet(
@@ -264,11 +279,6 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
             },
             sheetState = sheetState
         ) {
-            val contentPadding = 6.dp
-            var input by remember { mutableStateOf("") }
-            var onSeason by remember { mutableStateOf(false) }
-            val articleList = emptyList<OrderDetailModel>()
-
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
@@ -298,10 +308,10 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
                     .padding(horizontal = contentPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Modelos:", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                Text("Artículos:", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 InputChip(
-                    selected = onSeason,
-                    onClick = { onSeason = !onSeason },
+                    selected = state.value.onSeason,
+                    onClick = { onSeasonSelected(!state.value.onSeason) },
                     label = { Text("Temporada actual") },
                     colors = InputChipDefaults.inputChipColors().copy(
                         selectedLabelColor = AtypicalTheme.colorScheme.onPrimary,
@@ -316,49 +326,118 @@ fun SetArticlesBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
                     }
                 )
             }
-            val list = (1..5).map {
-                StockModel(
-                    id = "S0$it",
-                    name = "Articulo $it",
-                    image = Images.Empty.url,
-                )
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = contentPadding),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                itemsIndexed(state.value.articlesList, key = null) { index, item ->
+                    InputChip(
+                        selected = item.name == state.value.currentNameArticle,
+                        onClick = {
+                            onArticleSelected(item.id)
+                            setCurrentName(item.name)
+                            articleSelected = index
+                        },
+                        label = { Text(item.name) },
+                        colors = InputChipDefaults.inputChipColors().copy(
+                            selectedLabelColor = AtypicalTheme.colorScheme.onPrimary,
+                            selectedLeadingIconColor = AtypicalTheme.colorScheme.onPrimary,
+                            selectedContainerColor = AtypicalTheme.colorScheme.primary,
+                        )
+                    )
+                }
             }
             val carouselState =
-                rememberCarouselState(itemCount = { list.size }, initialItem = 0)
-
-            HorizontalMultiBrowseCarousel(
-                modifier = Modifier
-                    .padding(vertical = 16.dp, horizontal = 2.dp),
-                state = carouselState,
-                preferredItemWidth = 150.dp,
-                itemSpacing = 2.dp
-            ) { page ->
+                rememberCarouselState(
+                    itemCount = { state.value.detailList.size },
+                    initialItem = 0
+                )
+            LoadingIndicator(state.value.isLoading)
+            AnimatedVisibility(state.value.detailList.isNotEmpty() && !state.value.isLoading) {
                 Column(
                     modifier = Modifier
-                        .clickable(onClick = {/*todo mostrar dialog para colores*/ }),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .fillMaxWidth()
+                        .padding(horizontal = contentPadding),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    Box(
-                        modifier = Modifier.size(150.dp), // 🔁 Reducido para que entre en 100.dp de alto
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AsyncImage(
-                            model = list[page].image,
-                            contentDescription = list[page].id,
-                            contentScale = ContentScale.Crop,
+                    HorizontalMultiBrowseCarousel(
+                        modifier = Modifier
+                            .padding(vertical = 16.dp, horizontal = 2.dp),
+                        state = carouselState,
+                        preferredItemWidth = 150.dp,
+                        itemSpacing = 2.dp
+                    ) { page ->
+                        Column(
                             modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(8.dp))
-                        )
+                                .clickable(onClick = { stockSelected = page }),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier.size(150.dp), // 🔁 Reducido para que entre en 100.dp de alto
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val image = state.value.detailList[page].image
+                                val imageItem =
+                                    if (image == "Sin imagen") Images.Empty.url else image
+                                AsyncImage(
+                                    model = imageItem,
+                                    contentDescription = "set order detail image",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = state.value.detailList[page].color,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = list[page].name,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (state.value.detailList.isNotEmpty() && stockSelected < state.value.detailList.size) {
+                        Text(
+                            state.value.detailList[stockSelected].color,
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        HorizontalDivider(
+                            color = Color.Gray,
+                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp)
+                        )
+                        Text("CURVA:", style = MaterialTheme.typography.titleMedium)
+                        if (state.value.articlesList.isNotEmpty() && articleSelected < state.value.articlesList.size) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceAround
+                            ) {
+                                state.value.articlesList[articleSelected].module.forEach { number ->
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(35.dp)
+                                                .border(
+                                                    width = 2.dp,
+                                                    color = AtypicalTheme.colorScheme.primary,
+                                                    shape = RoundedCornerShape(4.dp)
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) { Text(number.key, fontWeight = FontWeight.Bold) }
+                                        Text(number.value.toString())
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

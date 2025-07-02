@@ -1,8 +1,13 @@
 package com.example.atypicaltracker.data.service
 
 import android.util.Log
+import com.example.atypicaltracker.data.service.StockService.Companion.COLLECTION_STOCK_DETAIL
+import com.example.atypicaltracker.data.service.StockService.Companion.FIELD_STOCK_NAME
+import com.example.atypicaltracker.data.service.StockService.Companion.OBJECT_STOCK_DETAIL
 import com.example.atypicaltracker.domain.model.local.OrderDetailRemoteResult
 import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
+import com.example.atypicaltracker.domain.model.remote.RemoteResultStock
+import com.example.atypicaltracker.domain.model.remote.RemoteResultStockDetail
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -13,9 +18,49 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
 
     companion object {
         const val COLLECTION_ORDERS = "orders"
+        const val COLLECTION_STOCK = "stock"
+        const val COLLECTION_ARTICLES = "articles"
 
         val OBJECT_ORDER = OrderRemoteResult::class.java
         val OBJET_ORDER_DETAIL = OrderDetailRemoteResult::class.java
+        val OBJECT_STOCK = RemoteResultStock::class.java
+    }
+
+    suspend fun getStock(onSeason: Boolean): List<RemoteResultStock> {
+        return try {
+            val querySnapshot = db.collection(COLLECTION_ARTICLES)
+                .whereEqualTo("TEMPORADA ACTUAL", onSeason)
+                .get()
+                .await()
+                .mapNotNull {
+                    it.toObject(OBJECT_STOCK)
+                }
+            Log.i("OrderService", "Stock fetched successfully: $querySnapshot")
+            querySnapshot
+        } catch (e: Exception) {
+            Log.e("OrderService", "Error getting stock", e)
+            emptyList()
+        }
+    }
+
+    suspend fun getStockById(id: String): List<RemoteResultStockDetail> {
+        return try {
+            Log.i("getStockDetailCollection", "Id article: $id")
+            val data = db
+                .collection(COLLECTION_STOCK_DETAIL)
+                .whereEqualTo(FIELD_STOCK_NAME, id)
+                .get()
+                .await()
+                .documents
+                .mapNotNull { documentSnapshot ->
+                    documentSnapshot.toObject(OBJECT_STOCK_DETAIL)
+                }
+            Log.i("getStockDetailCollection", "Data from firestore: $data")
+            data
+        } catch (e: Exception) {
+            Log.e("getStockDetailCollection", "firestore getCollections: ", e)
+            emptyList()
+        }
     }
 
     suspend fun setNewOrder(order: OrderRemoteResult): Boolean {
