@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.orders.home
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,6 +35,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -355,6 +358,7 @@ fun SetArticlesBottomSheet(
                     initialItem = 0
                 )
             LoadingIndicator(state.value.isLoading)
+            Spacer(Modifier.size(25.dp))
             AnimatedVisibility(state.value.detailList.isNotEmpty() && !state.value.isLoading) {
                 Column(
                     modifier = Modifier
@@ -364,43 +368,20 @@ fun SetArticlesBottomSheet(
                 ) {
                     HorizontalMultiBrowseCarousel(
                         modifier = Modifier
-                            .padding(vertical = 16.dp, horizontal = 2.dp),
+                            .fillMaxWidth()
+                            .border(
+                                width = 1.8.dp,
+                                color = AtypicalTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
                         state = carouselState,
                         preferredItemWidth = 150.dp,
-                        itemSpacing = 2.dp
+                        itemSpacing = 3.dp
                     ) { page ->
-                        Column(
-                            modifier = Modifier
-                                .clickable(onClick = { stockSelected = page }),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier.size(150.dp), // 🔁 Reducido para que entre en 100.dp de alto
-                                contentAlignment = Alignment.Center
-                            ) {
-                                val image = state.value.detailList[page].image
-                                val imageItem =
-                                    if (image == "Sin imagen") Images.Empty.url else image
-                                AsyncImage(
-                                    model = imageItem,
-                                    contentDescription = "set order detail image",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(8.dp))
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = state.value.detailList[page].color,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        DetailImageStock(stockSelected = { stockSelected = page }, page, state)
                     }
-                    if (state.value.detailList.isNotEmpty() && stockSelected < state.value.detailList.size) {
+                    if (state.value.detailList.isNotEmpty() || stockSelected < state.value.detailList.size) {
                         Text(
                             state.value.detailList[stockSelected].color,
                             style = MaterialTheme.typography.titleMedium,
@@ -413,33 +394,139 @@ fun SetArticlesBottomSheet(
                         )
                         Text("CURVA:", style = MaterialTheme.typography.titleMedium)
                         if (state.value.articlesList.isNotEmpty() && articleSelected < state.value.articlesList.size) {
+                            var modules by remember { mutableIntStateOf(1) }
+                            var totalQuantity by remember { mutableIntStateOf(0) }
+
+                            SetModuleDetail(state, articleSelected, modules) { totalQuantity = it }
+
+                            Text(
+                                "TOTAL PARES: $totalQuantity",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text("MODULOS:", style = MaterialTheme.typography.titleMedium)
+
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceAround
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = contentPadding),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                state.value.articlesList[articleSelected].module.forEach { number ->
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(35.dp)
-                                                .border(
-                                                    width = 2.dp,
-                                                    color = AtypicalTheme.colorScheme.primary,
-                                                    shape = RoundedCornerShape(4.dp)
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) { Text(number.key, fontWeight = FontWeight.Bold) }
-                                        Text(number.value.toString())
-                                    }
+                                OutlinedButton(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { if (modules > 1) modules-- }) {
+                                    Text(
+                                        "-", fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 18.sp,
+                                    )
+                                }
+                                Text(
+                                    modules.toString(),
+                                    modifier = Modifier
+                                        .padding(horizontal = 4.dp)
+                                        .weight(4f)
+                                        .background(
+                                            color = AtypicalTheme.colorScheme.onPrimary,
+                                            shape = RoundedCornerShape(8.dp)
+                                        ),
+                                    fontSize = 18.sp,
+                                    textAlign = TextAlign.Center,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                                OutlinedButton(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { modules++ }) {
+                                    Text(
+                                        "+", fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 18.sp,
+                                    )
                                 }
                             }
+                            Button(
+                                onClick = { /*TODO*/ },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = contentPadding)
+                            ) {
+                                Text("AGREGAR AL PEDIDO")
+                            }
+
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DetailImageStock(
+    stockSelected: () -> Unit,
+    page: Int,
+    state: State<SetOrderViewModel.UiState>
+) {
+    Column(
+        modifier = Modifier
+            .clickable(onClick = { stockSelected() }),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier.size(150.dp), // Reducido para que entre en 100.dp de alto
+            contentAlignment = Alignment.Center
+        ) {
+            val image = state.value.detailList[page].image
+            val imageItem =
+                if (image == "Sin imagen") Images.Empty.url else image
+            AsyncImage(
+                model = imageItem,
+                contentDescription = "set order detail image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(8.dp))
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = state.value.detailList[page].color,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun SetModuleDetail(
+    state: State<SetOrderViewModel.UiState>,
+    articleSelected: Int,
+    modules: Int,
+    totalQuantity: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceAround
+    ) {
+        var countNumbers = 0
+        state.value.articlesList[articleSelected].module.forEach { number ->
+            countNumbers += number.value * modules
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(35.dp)
+                        .border(
+                            width = 2.dp,
+                            color = AtypicalTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(4.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) { Text(number.key, fontWeight = FontWeight.Bold) }
+                Text((number.value * modules).toString())
+            }
+            totalQuantity(countNumbers)
         }
     }
 }
