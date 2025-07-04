@@ -50,15 +50,16 @@ fun OrdersScreen(
 
     val orderList = (1..5).map {
         OrderModel(
-            id = "00$it",
+            id = it,
             clientId = "C0$it",
             clientName = "Cliente $it",
             comments = listOf(),
             userId = "U$it",
             deliveryTime = "0$it/05/2025",
             date = "25/04/2025",
-            orderDetail = emptyList(),
-            isEmpty = false,
+            orderDetail = mutableListOf(),
+            isEmpty = true,
+            isComplete = false,
             inProgress = false,
             isFinished = false,
             isPending = true,
@@ -124,7 +125,7 @@ fun OrderCard(order: OrderModel) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            InfoText(text = "Pedido:", value = order.id)
+            InfoText(text = "Pedido:", value = order.id.toString())
             InfoText(text = "Cliente:", value = order.clientId)
         }
         Column(

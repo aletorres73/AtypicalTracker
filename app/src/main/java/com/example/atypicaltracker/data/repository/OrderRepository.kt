@@ -35,6 +35,10 @@ class OrderRepository @Inject constructor(private val service: OrderService) {
         return service.getStockById(id).map { it.toStockDetailModel() }
     }
 
+    suspend fun getLastOrderId(): Int? {
+        return service.getLastIdOrder()
+    }
+
     fun getCurrentOrder() = currentOrder
 
 }

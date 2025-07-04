@@ -45,6 +45,7 @@ import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,42 +67,22 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.atypicaltracker.domain.entities.Images
+import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetOrderScreen(
     vm: SetOrderViewModel = hiltViewModel(),
     onBackPressed: () -> Unit = {},
-    onSaveOrder: (OrderModel) -> Unit = {},
+    onSaveOrder: (List<OrderModel>) -> Unit = {},
 ) {
     val state = vm.state.collectAsState()
-    val newOrder by remember {
-        mutableStateOf(
-            OrderModel(
-                id = "001",
-                clientId = "C01",
-                clientName = "Nombre cliente",
-                comments = listOf(),
-                userId = "U01",
-                deliveryTime = "01/05/2025",
-                date = "25/04/2025",
-                orderDetail = emptyList(),
-                isEmpty = false,
-                inProgress = false,
-                isFinished = false,
-                isPending = true
-            )
-        )
-    }
 
-    val selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var comments by remember { mutableStateOf("") }
     var isSetClient by remember { mutableStateOf(false) }
     var isSetArticles by remember { mutableStateOf(true) }
@@ -124,7 +105,7 @@ fun SetOrderScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = { onSaveOrder(newOrder) }) {
+                    IconButton(onClick = { /*onSaveOrder(state.value.orderList)*/ }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send order"
@@ -149,12 +130,14 @@ fun SetOrderScreen(
                 onArticleSelected = { vm.getStockById(it) },
                 onSeasonSelected = { vm.setOnSeason(it) },
                 setCurrentName = { vm.setCurrentName(it) },
+                saveOrderDetail = { vm.saveOrder(it) },
+                updateOrderDetail = { /*vm.editOrder(it)*/ }
             )
 
             val paddingComponent = 6.dp
             // Fecha de carga
             Text(
-                text = "Fecha de carga:  ${selectedDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}",
+                text = "Fecha de carga:  ${state.value.newOrder.date}",
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(paddingComponent)
             )
@@ -167,7 +150,7 @@ fun SetOrderScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Razón Social:")
-                Text(newOrder.clientName, fontWeight = FontWeight.SemiBold)
+                Text(state.value.newOrder.clientName, fontWeight = FontWeight.SemiBold)
                 IconButton(onClick = { isSetClient = true }) {
                     Icon(
                         imageVector = Icons.Filled.AddCircleOutline,
@@ -258,7 +241,9 @@ fun SetArticlesBottomSheet(
     onDismissRequest: () -> Unit,
     onArticleSelected: (String) -> Unit,
     onSeasonSelected: (Boolean) -> Unit,
-    setCurrentName: (String) -> Unit
+    setCurrentName: (String) -> Unit,
+    saveOrderDetail: (OrderDetailModel) -> Unit,
+    updateOrderDetail: (OrderDetailModel) -> Unit
 ) {
     val contentPadding = 6.dp
     var input by remember { mutableStateOf("") }
@@ -379,7 +364,7 @@ fun SetArticlesBottomSheet(
                         preferredItemWidth = 150.dp,
                         itemSpacing = 3.dp
                     ) { page ->
-                        DetailImageStock(stockSelected = { stockSelected = page }, page, state)
+                        InfoDetailStock(stockSelected = { stockSelected = page }, page, state)
                     }
                     if (state.value.detailList.isNotEmpty() || stockSelected < state.value.detailList.size) {
                         Text(
@@ -394,61 +379,58 @@ fun SetArticlesBottomSheet(
                         )
                         Text("CURVA:", style = MaterialTheme.typography.titleMedium)
                         if (state.value.articlesList.isNotEmpty() && articleSelected < state.value.articlesList.size) {
-                            var modules by remember { mutableIntStateOf(1) }
-                            var totalQuantity by remember { mutableIntStateOf(0) }
+                            var articleName by remember { mutableStateOf("") }
+                            var articleColor by remember { mutableStateOf("") }
+                            var modulesSet by remember { mutableIntStateOf(0) }
+                            var isExistingModules by remember { mutableStateOf(false) }
 
-                            SetModuleDetail(state, articleSelected, modules) { totalQuantity = it }
-
-                            Text(
-                                "TOTAL PARES: $totalQuantity",
-                                style = MaterialTheme.typography.titleMedium
+                            SetModuleDetail(
+                                state,
+                                articleSelected,
+                                colorSelected = state.value.detailList[stockSelected].color,
+                                dataOrderDetail = { color, article, modules ->
+                                    articleColor = color
+                                    articleName = article
+                                    modulesSet = modules
+                                },
+                                isExistingModules = { isExistingModules = it },
                             )
-                            Text("MODULOS:", style = MaterialTheme.typography.titleMedium)
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = contentPadding),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                OutlinedButton(
-                                    modifier = Modifier.weight(1f),
-                                    onClick = { if (modules > 1) modules-- }) {
-                                    Text(
-                                        "-", fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 18.sp,
-                                    )
-                                }
-                                Text(
-                                    modules.toString(),
+                            if (!isExistingModules)
+                                Button(
+                                    enabled = modulesSet > 0,
+                                    onClick = {
+                                        saveOrderDetail(
+                                            OrderDetailModel(
+                                                article = articleName,
+                                                modules = modulesSet,
+                                                color = articleColor
+                                            )
+                                        )
+                                    },
                                     modifier = Modifier
-                                        .padding(horizontal = 4.dp)
-                                        .weight(4f)
-                                        .background(
-                                            color = AtypicalTheme.colorScheme.onPrimary,
-                                            shape = RoundedCornerShape(8.dp)
-                                        ),
-                                    fontSize = 18.sp,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                                OutlinedButton(
-                                    modifier = Modifier.weight(1f),
-                                    onClick = { modules++ }) {
-                                    Text(
-                                        "+", fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 18.sp,
-                                    )
+                                        .fillMaxWidth()
+                                        .padding(horizontal = contentPadding)
+                                ) {
+                                    Text("AGREGAR AL PEDIDO")
                                 }
-                            }
-                            Button(
-                                onClick = { /*TODO*/ },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = contentPadding)
-                            ) {
-                                Text("AGREGAR AL PEDIDO")
-                            }
+                            if (isExistingModules)
+                                Button(
+                                    onClick = {
+                                        updateOrderDetail(
+                                            OrderDetailModel(
+                                                article = articleName,
+                                                modules = modulesSet,
+                                                color = articleColor
+                                            )
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = contentPadding)
+                                ) {
+                                    Text("EDITAR AL PEDIDO")
+                                }
 
                         }
                     }
@@ -459,7 +441,7 @@ fun SetArticlesBottomSheet(
 }
 
 @Composable
-private fun DetailImageStock(
+private fun InfoDetailStock(
     stockSelected: () -> Unit,
     page: Int,
     state: State<SetOrderViewModel.UiState>
@@ -500,33 +482,92 @@ private fun DetailImageStock(
 private fun SetModuleDetail(
     state: State<SetOrderViewModel.UiState>,
     articleSelected: Int,
-    modules: Int,
-    totalQuantity: (Int) -> Unit
+    colorSelected: String,
+    dataOrderDetail: (color: String, article: String, modules: Int) -> Unit,
+    isExistingModules: (Boolean) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceAround
-    ) {
-        var countNumbers = 0
-        state.value.articlesList[articleSelected].module.forEach { number ->
-            countNumbers += number.value * modules
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(35.dp)
-                        .border(
-                            width = 2.dp,
-                            color = AtypicalTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(4.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) { Text(number.key, fontWeight = FontWeight.Bold) }
-                Text((number.value * modules).toString())
+    val articleList = state.value.articlesList[articleSelected]
+
+    // Estado mutable para módulos
+    var modules by remember { mutableIntStateOf(0) }
+    var existingModules by remember { mutableIntStateOf(0) }
+    val checkArticle =
+        state.value.newOrder.orderDetail.find { it.article == articleList.name && it.color == colorSelected }
+    // Buscamos módulos existentes de manera segura
+    LaunchedEffect(checkArticle, state.value.newOrder) {
+
+        existingModules = checkArticle?.modules ?: 0
+        modules = existingModules
+        isExistingModules(existingModules > 0)
+    }
+
+    // Cálculo reactivo de pares totales
+    val totalPairs = articleList.module.values.sumOf { it * modules }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceAround
+        ) {
+            articleList.module.forEach { (size, count) ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(35.dp)
+                            .border(
+                                2.dp,
+                                AtypicalTheme.colorScheme.primary,
+                                RoundedCornerShape(4.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(size, fontWeight = FontWeight.Bold)
+                    }
+                    Text((count * modules).toString())
+                }
             }
-            totalQuantity(countNumbers)
         }
+
+        Text("TOTAL PARES: $totalPairs", style = MaterialTheme.typography.titleMedium)
+        Text("MÓDULOS:", style = MaterialTheme.typography.titleMedium)
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                onClick = { if (modules > 0) modules-- }
+            ) {
+                Text("-", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            }
+            Text(
+                modules.toString(),
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .weight(4f)
+                    .background(AtypicalTheme.colorScheme.onPrimary, RoundedCornerShape(8.dp)),
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.ExtraBold
+            )
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                onClick = { modules++ }
+            ) {
+                Text("+", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            }
+        }
+    }
+
+    // Llamada segura y eficiente
+    LaunchedEffect(modules) {
+        dataOrderDetail(colorSelected, articleList.name, modules)
     }
 }

@@ -5,7 +5,7 @@ import com.google.firebase.firestore.PropertyName
 
 data class OrderDetailModel(
     val article: String,
-    val quantity: Int,
+    val modules: Int,
     val color: String,
 )
 

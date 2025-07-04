@@ -3,15 +3,16 @@ package com.example.atypicaltracker.domain.model.local
 import com.google.firebase.firestore.PropertyName
 
 data class OrderModel(
-    val id: String,
+    val id: Int,
     val clientId: String,
     val clientName: String,
     val userId: String,
     val comments: List<String>,
     val deliveryTime: String,
     val date: String,
-    val orderDetail: List<OrderDetailModel>,
+    val orderDetail: MutableList<OrderDetailModel>,
     val isEmpty: Boolean,
+    val isComplete: Boolean,
     val inProgress: Boolean,
     val isFinished: Boolean,
     val isPending: Boolean //agregar una variable el estado de la orden
@@ -20,7 +21,7 @@ data class OrderModel(
 data class OrderRemoteResult(
     @get:PropertyName("ID")
     @set:PropertyName("ID")
-    var id: String = "",
+    var id: Int = 0,
     @get:PropertyName("ID CLIENTE")
     @set:PropertyName("ID CLIENTE")
     var clientId: String = "",
@@ -38,10 +39,13 @@ data class OrderRemoteResult(
     var date: String = "",
     @get:PropertyName("ARTICULOS")
     @set:PropertyName("ARTICULOS")
-    var orderDetail: List<OrderDetailRemoteResult> = listOf(),
+    var orderDetail: MutableList<OrderDetailRemoteResult> = mutableListOf(),
     @get:PropertyName("VACIO")
     @set:PropertyName("VACIO")
     var isEmpty: Boolean = true,
+    @get:PropertyName("COMPLETADO")
+    @set:PropertyName("COMPLETADO")
+    var isComplete: Boolean = false,
     @get:PropertyName("EN PROCESO")
     @set:PropertyName("EN PROCESO")
     var inProgress: Boolean = false,

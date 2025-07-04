@@ -21,20 +21,20 @@ class OrdersViewModel @Inject constructor(
 
     data class UiState(
         val isLoading: Boolean = false,
-        val current: OrderModel = OrderModel(
-            id = "",
-            clientId = "",
-            clientName = "",
-            comments = listOf(),
-            deliveryTime = "",
-            date = "",
-            orderDetail = listOf(),
-            isEmpty = true,
-            inProgress = false,
-            userId = "",
-            isFinished = false,
-            isPending = true
-        ),
+        /*        val current: OrderModel = OrderModel(
+                    id = 0,
+                    clientId = "",
+                    clientName = "",
+                    comments = listOf(),
+                    deliveryTime = "",
+                    date = "",
+                    orderDetail = listOf(),
+                    isEmpty = true,
+                    inProgress = false,
+                    userId = "",
+                    isFinished = false,
+                    isPending = true
+                ),*/
         val orderList: MutableList<OrderModel> = mutableListOf(),
         val selectedTabIndex: Int = 0,
         val errorMessage: String? = null
@@ -48,7 +48,7 @@ class OrdersViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     isLoading = false,
-                    current = order,
+//                    current = order,
                     errorMessage = if (!success) "Error al guardar el pedido" else null
                 )
             }

@@ -9,6 +9,7 @@ import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStock
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStockDetail
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -66,7 +67,7 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
     suspend fun setNewOrder(order: OrderRemoteResult): Boolean {
         return try {
             db.collection(COLLECTION_ORDERS)
-                .document(order.id)
+                .document(order.id.toString())
                 .set(order)
                 .await() // 🔄 Espera real
             Log.i("OrderService", "Order saved successfully")
@@ -88,6 +89,25 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
         } catch (e: Exception) {
             Log.e("OrderService", "Error updating order", e)
             false
+        }
+    }
+
+    suspend fun getLastIdOrder(): Int? {
+        return try {
+            val querySnapshot = db.collection(COLLECTION_ORDERS)
+                .orderBy("ID", Query.Direction.DESCENDING)
+                .limit(1)
+                .get()
+                .await()
+
+            if (!querySnapshot.isEmpty) {
+                querySnapshot.documents.first().getLong("ID")?.toInt()
+            } else {
+                null  // No hay pedidos aún
+            }
+        } catch (e: Exception) {
+            Log.e("OrderService", "Error getting last id order", e)
+            null
         }
     }
 }
