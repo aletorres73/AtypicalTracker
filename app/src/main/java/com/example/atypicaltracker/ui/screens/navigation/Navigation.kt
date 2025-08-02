@@ -1,7 +1,6 @@
 package com.example.atypicaltracker.ui.screens.navigation
 
 import android.app.Activity
-import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -108,7 +107,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         composable<NavSetOrder> {
             SetOrderScreen(
                 onBackPressed = { navController.popBackStack() },
-                onSaveOrder = { Log.i("SetOrderScreen", "onSaveOrder $it") }
+//                onSaveOrder = { Log.i("SetOrderScreen", "onSaveOrder $it") }
             )
         }
 
