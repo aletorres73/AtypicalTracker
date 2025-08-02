@@ -68,7 +68,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.atypicaltracker.domain.entities.Images
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
-import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
@@ -79,7 +78,6 @@ import kotlinx.coroutines.launch
 fun SetOrderScreen(
     vm: SetOrderViewModel = hiltViewModel(),
     onBackPressed: () -> Unit = {},
-    onSaveOrder: (List<OrderModel>) -> Unit = {},
 ) {
     val state = vm.state.collectAsState()
 
@@ -130,8 +128,7 @@ fun SetOrderScreen(
                 onArticleSelected = { vm.getStockById(it) },
                 onSeasonSelected = { vm.setOnSeason(it) },
                 setCurrentName = { vm.setCurrentName(it) },
-                saveOrderDetail = { vm.saveOrder(it) },
-                updateOrderDetail = { /*vm.editOrder(it)*/ }
+                updateOrderDetail = { vm.upsertOrder(it) }
             )
 
             val paddingComponent = 6.dp
@@ -242,7 +239,6 @@ fun SetArticlesBottomSheet(
     onArticleSelected: (String) -> Unit,
     onSeasonSelected: (Boolean) -> Unit,
     setCurrentName: (String) -> Unit,
-    saveOrderDetail: (OrderDetailModel) -> Unit,
     updateOrderDetail: (OrderDetailModel) -> Unit
 ) {
     val contentPadding = 6.dp
@@ -253,7 +249,7 @@ fun SetArticlesBottomSheet(
 
     var articleSelected by remember { mutableIntStateOf(0) }
     var stockSelected by remember { mutableIntStateOf(0) }
-
+    var idSelected by remember { mutableStateOf("") }
 
     if (enabled) {
         ModalBottomSheet(
@@ -383,6 +379,7 @@ fun SetArticlesBottomSheet(
                             var articleColor by remember { mutableStateOf("") }
                             var modulesSet by remember { mutableIntStateOf(0) }
                             var isExistingModules by remember { mutableStateOf(false) }
+                            idSelected = state.value.detailList[stockSelected].idStock
 
                             SetModuleDetail(
                                 state,
@@ -396,42 +393,28 @@ fun SetArticlesBottomSheet(
                                 isExistingModules = { isExistingModules = it },
                             )
 
-                            if (!isExistingModules)
-                                Button(
-                                    enabled = modulesSet > 0,
-                                    onClick = {
-                                        saveOrderDetail(
-                                            OrderDetailModel(
-                                                article = articleName,
-                                                modules = modulesSet,
-                                                color = articleColor
-                                            )
+//                            if (!isExistingModules)
+                            Button(
+//                                enabled = modulesSet > 0,
+                                onClick = {
+                                    updateOrderDetail(
+                                        OrderDetailModel(
+                                            id = idSelected,
+                                            article = articleName,
+                                            modules = modulesSet,
+                                            color = articleColor
                                         )
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = contentPadding)
-                                ) {
-                                    Text("AGREGAR AL PEDIDO")
-                                }
-                            if (isExistingModules)
-                                Button(
-                                    onClick = {
-                                        updateOrderDetail(
-                                            OrderDetailModel(
-                                                article = articleName,
-                                                modules = modulesSet,
-                                                color = articleColor
-                                            )
-                                        )
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = contentPadding)
-                                ) {
-                                    Text("EDITAR AL PEDIDO")
-                                }
-
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = contentPadding)
+                            ) {
+                                Text(
+                                    if (!isExistingModules) "AGREGAR AL PEDIDO"
+                                    else "EDITAR PEDIDO "
+                                )
+                            }
                         }
                     }
                 }

@@ -120,17 +120,42 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
         _state.value = _state.value.copy(currentNameArticle = name)
     }
 
-    fun saveOrder(order: OrderDetailModel) {
+    fun upsertOrder(order: OrderDetailModel) {
         viewModelScope.launch {
-            Log.i("SetOrderViewModel", "saveOrder: $order")
+            val updatedList = updateOrderList(_state.value.newOrder.orderDetail, order)
             _state.value = _state.value.copy(
-                newOrder = _state.value.newOrder.copy(
-                    orderDetail = _state.value.newOrder.orderDetail.toMutableList().apply {
-                        add(order)
-                    }
-                ),
+                newOrder = _state.value.newOrder.copy(orderDetail = updatedList.toMutableList())
             )
-            Log.i("SetOrderViewModel", "saveOrder: ${_state.value.newOrder}")
+            Log.i("SetOrderViewModel", "upsertOrder: ${_state.value.newOrder}")
         }
     }
+
+    private fun updateOrderList(
+        currentList: List<OrderDetailModel>,
+        order: OrderDetailModel
+    ): List<OrderDetailModel> {
+        val mutable = currentList.toMutableList()
+        val index = mutable.indexOfFirst { it.id == order.id }
+
+        return when {
+            order.modules == 0 -> {
+                // Eliminar si modules == 0
+                mutable.removeAll { it.id == order.id }
+                mutable
+            }
+
+            index != -1 -> {
+                // Reemplazar si existe
+                mutable[index] = order
+                mutable
+            }
+
+            else -> {
+                // Agregar si no existe
+                mutable.add(order)
+                mutable
+            }
+        }
+    }
+
 }

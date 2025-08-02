@@ -4,6 +4,7 @@ import androidx.annotation.Keep
 import com.google.firebase.firestore.PropertyName
 
 data class OrderDetailModel(
+    val id: String,
     val article: String,
     val modules: Int,
     val color: String,
@@ -11,6 +12,9 @@ data class OrderDetailModel(
 
 @Keep
 data class OrderDetailRemoteResult(
+    @get:PropertyName("ID_ARTICULO")
+    @set:PropertyName("ID_ARTICULO")
+    var id: String = "",
     @get:PropertyName("ARTICULO")
     @set:PropertyName("ARTICULO")
     var article: String = "",
