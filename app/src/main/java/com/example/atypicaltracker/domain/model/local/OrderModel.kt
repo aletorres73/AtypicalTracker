@@ -11,7 +11,6 @@ data class OrderModel(
     val deliveryTime: String,
     val date: String,
     val orderDetail: MutableList<OrderDetailModel>,
-    val isEmpty: Boolean,
     val isComplete: Boolean,
     val inProgress: Boolean,
     val isFinished: Boolean,
@@ -40,9 +39,6 @@ data class OrderRemoteResult(
     @get:PropertyName("ARTICULOS")
     @set:PropertyName("ARTICULOS")
     var orderDetail: MutableList<OrderDetailRemoteResult> = mutableListOf(),
-    @get:PropertyName("VACIO")
-    @set:PropertyName("VACIO")
-    var isEmpty: Boolean = true,
     @get:PropertyName("COMPLETADO")
     @set:PropertyName("COMPLETADO")
     var isComplete: Boolean = false,

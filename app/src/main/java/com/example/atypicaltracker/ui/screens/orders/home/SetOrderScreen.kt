@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.screens.orders.home
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -86,7 +89,11 @@ fun SetOrderScreen(
     var isSetClient by remember { mutableStateOf(false) }
     var isSetArticles by remember { mutableStateOf(true) }
 
+    val snackBarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Nuevo pedido", fontSize = 18.sp) },
@@ -104,7 +111,29 @@ fun SetOrderScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = { /*onSaveOrder(state.value.orderList)*/ }) {
+                    IconButton(onClick = {
+                        vm.checkOrder()
+                        if (state.value.newOrder.isComplete) {
+                            scope.launch {
+                                snackBarHostState.showSnackbar(
+                                    message = "Pedido enviado",
+                                    withDismissAction = true
+                                )
+                                Log.i("SetOrderScreen", "order complete: ${state.value.newOrder}")
+                            }
+                        } else {
+                            scope.launch {
+                                snackBarHostState.showSnackbar(
+                                    message = "Pedido incompleto",
+                                    withDismissAction = true
+                                )
+                                Log.w(
+                                    "SetOrderScreen",
+                                    "order not complete: ${state.value.newOrder}"
+                                )
+                            }
+                        }
+                    }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send order"
@@ -118,13 +147,13 @@ fun SetOrderScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-//                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SetClientBottomSheet(isSetClient) { isSetClient = false }
             SetArticlesBottomSheet(
                 state,
                 isSetArticles,
+                onQueryChange = { vm.filterArticleList(it) },
                 onDismissRequest = { isSetArticles = false },
                 onArticleSelected = { vm.getStockById(it) },
                 onSeasonSelected = { vm.setOnSeason(it) },
@@ -263,6 +292,7 @@ fun SetClientBottomSheet(enabled: Boolean, onDismissRequest: () -> Unit) {
 fun SetArticlesBottomSheet(
     state: State<SetOrderViewModel.UiState>,
     enabled: Boolean,
+    onQueryChange: (String) -> Unit,
     onDismissRequest: () -> Unit,
     onArticleSelected: (String) -> Unit,
     onSeasonSelected: (Boolean) -> Unit,
@@ -293,7 +323,10 @@ fun SetArticlesBottomSheet(
         ) {
             OutlinedTextField(
                 value = input,
-                onValueChange = { input = it },
+                onValueChange = {
+                    input = it
+                    onQueryChange(it)
+                },
                 label = { Text("Buscar artículo") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -305,7 +338,7 @@ fun SetArticlesBottomSheet(
                     )
                 },
                 trailingIcon = {
-                    IconButton(onClick = { /*TODO limpiar busqueda*/ }) {
+                    IconButton(onClick = { onQueryChange(String()) }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = "Clear query",
@@ -421,9 +454,7 @@ fun SetArticlesBottomSheet(
                                 isExistingModules = { isExistingModules = it },
                             )
 
-//                            if (!isExistingModules)
                             Button(
-//                                enabled = modulesSet > 0,
                                 onClick = {
                                     updateOrderDetail(
                                         OrderDetailModel(

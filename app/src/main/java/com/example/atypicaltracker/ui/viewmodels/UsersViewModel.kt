@@ -26,13 +26,16 @@ class UsersViewModel @Inject constructor(private val repository: UserRepository)
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true)
             Log.d("UserViewModel", "Iniciando recolección de usuario con email: $userEmail")
-            repository.getUserByEmail(userEmail).collect { user ->
+            repository.user.collect { user ->
                 if (user != Users()) {
                     Log.i("UserViewModel", "Usuario obtenido: $user")
                     _state.value = _state.value.copy(
                         loading = false,
                         user = user
                     )
+                } else {
+                    Log.w("UserViewModel", "Usuario no obtenido")
+                    _state.value = _state.value.copy(loading = false)
                 }
             }
         }

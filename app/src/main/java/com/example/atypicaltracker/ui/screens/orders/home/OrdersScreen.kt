@@ -58,7 +58,6 @@ fun OrdersScreen(
             deliveryTime = "0$it/05/2025",
             date = "25/04/2025",
             orderDetail = mutableListOf(),
-            isEmpty = true,
             isComplete = false,
             inProgress = false,
             isFinished = false,

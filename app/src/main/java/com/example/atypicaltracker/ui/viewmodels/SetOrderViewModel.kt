@@ -3,6 +3,7 @@ package com.example.atypicaltracker.ui.viewmodels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.domain.model.local.StockDetail
@@ -18,7 +19,10 @@ import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
-class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUseCase) :
+class SetOrderViewModel @Inject constructor(
+    private val orderUsesCases: OrdersUseCase,
+    private val userRepository: UserRepository
+) :
     ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
@@ -29,6 +33,7 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
         val isLoading: Boolean = false,
         val currentNameArticle: String = "",
         val articlesList: List<StockModel> = listOf(), // obtengo los nombres de articulos
+        val filteredList: List<StockModel> = listOf(),
         val detailList: List<StockDetail> = listOf(), // con el nombre obtengo el detalle del stock
         val newOrder: OrderModel = OrderModel(
             id = 0,
@@ -39,8 +44,7 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
             deliveryTime = "", //fecha de mercadería entregada
             date = "", //fecha de carga del pedido
             orderDetail = mutableListOf(),
-            isEmpty = true, // si no está completa tiene que ir a una subcolección no al central
-            isComplete = false,
+            isComplete = false, // si no está completa tiene que ir a una subcolección no al central
             inProgress = false,// flags de seguimiento
             isFinished = false,// flags de seguimiento
             isPending = true,
@@ -50,9 +54,21 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
     )
 
     init {
+        getUser()
         getArticles()
         getLocalDate()
         getLastId()
+        Log.i("SetOrderViewModel", "init: ${_state.value.newOrder}")
+    }
+
+    private fun getUser() {
+        viewModelScope.launch {
+            userRepository.user.collect { user ->
+                _state.value =
+                    _state.value.copy(newOrder = _state.value.newOrder.copy(userId = user.userId))
+                Log.i("SetOrderViewModel", "getUser: $user")
+            }
+        }
     }
 
     private fun getLastId() {
@@ -98,6 +114,17 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
             }
         }
     }
+
+    fun filterArticleList(query: String) {
+        if (query.isEmpty()) getArticles()
+        else {
+            val filteredList = _state.value.articlesList.filter {
+                it.name.contains(query, ignoreCase = true)
+            }
+            _state.value = _state.value.copy(articlesList = filteredList)
+        }
+    }
+
 
     fun setOnSeason(value: Boolean) {
         _state.value = _state.value.copy(onSeason = value, detailList = emptyList())
@@ -158,5 +185,7 @@ class SetOrderViewModel @Inject constructor(private val orderUsesCases: OrdersUs
             }
         }
     }
+
+    fun checkOrder() = state.value.newOrder.isComplete
 
 }
