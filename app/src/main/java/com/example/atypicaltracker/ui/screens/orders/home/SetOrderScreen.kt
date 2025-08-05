@@ -88,9 +88,35 @@ fun SetOrderScreen(
     var comments by remember { mutableStateOf("") }
     var isSetClient by remember { mutableStateOf(false) }
     var isSetArticles by remember { mutableStateOf(true) }
+    var checkOrder by remember { mutableStateOf(false) }
 
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(checkOrder) {
+        if (state.value.newOrder.isComplete) {
+            scope.launch {
+                snackBarHostState.showSnackbar(
+                    message = "Pedido enviado",
+                    withDismissAction = true
+                )
+                Log.i("SetOrderScreen", "order complete: ${state.value.newOrder}")
+                vm.resetOrder()
+                comments = ""
+            }
+        } else {
+            scope.launch {
+                snackBarHostState.showSnackbar(
+                    message = "Pedido incompleto",
+                    withDismissAction = true
+                )
+                Log.w(
+                    "SetOrderScreen",
+                    "order not complete: ${state.value.newOrder}"
+                )
+            }
+        }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
@@ -111,29 +137,7 @@ fun SetOrderScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = {
-                        vm.checkOrder()
-                        if (state.value.newOrder.isComplete) {
-                            scope.launch {
-                                snackBarHostState.showSnackbar(
-                                    message = "Pedido enviado",
-                                    withDismissAction = true
-                                )
-                                Log.i("SetOrderScreen", "order complete: ${state.value.newOrder}")
-                            }
-                        } else {
-                            scope.launch {
-                                snackBarHostState.showSnackbar(
-                                    message = "Pedido incompleto",
-                                    withDismissAction = true
-                                )
-                                Log.w(
-                                    "SetOrderScreen",
-                                    "order not complete: ${state.value.newOrder}"
-                                )
-                            }
-                        }
-                    }) {
+                    IconButton(onClick = { checkOrder = vm.checkOrder(comments) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send order"
@@ -201,7 +205,6 @@ fun SetOrderScreen(
                     )
                 }
             }
-            //todo Listado de articulos seleccionados
             LazyColumn(
                 modifier = Modifier
                     .padding(horizontal = paddingComponent)
@@ -226,7 +229,6 @@ fun SetOrderScreen(
                     }
                 }
             }
-
 
             HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
             // Comentarios

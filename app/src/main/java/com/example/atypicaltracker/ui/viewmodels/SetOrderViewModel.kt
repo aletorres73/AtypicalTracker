@@ -40,7 +40,7 @@ class SetOrderViewModel @Inject constructor(
             clientId = "",
             clientName = "",
             userId = "",
-            comments = listOf(),
+            comments = listOf(""),
             deliveryTime = "", //fecha de mercadería entregada
             date = "", //fecha de carga del pedido
             orderDetail = mutableListOf(),
@@ -125,6 +125,18 @@ class SetOrderViewModel @Inject constructor(
         }
     }
 
+    private fun saveComments(comment: String) {
+        val trimmed = listOf(comment.trim())
+        if (trimmed.isNotEmpty()) {
+            _state.value = _state.value.copy(
+                newOrder = _state.value.newOrder.copy(
+                    comments = trimmed
+                )
+            )
+            Log.i("SetOrderScreen", state.value.newOrder.comments.toString())
+        }
+    }
+
 
     fun setOnSeason(value: Boolean) {
         _state.value = _state.value.copy(onSeason = value, detailList = emptyList())
@@ -186,6 +198,39 @@ class SetOrderViewModel @Inject constructor(
         }
     }
 
-    fun checkOrder() = state.value.newOrder.isComplete
+    fun checkOrder(comment: String): Boolean {
+        if (comment.isNotEmpty()) saveComments(comment)
+        val result = _state.value.newOrder.orderDetail.isNotEmpty()
+//                _state.value.newOrder.clientId.isNotEmpty()
+//                _state.value.newOrder.clientName.isNotEmpty() &&
+//                _state.value.newOrder.userId.isNotEmpty() &&
+        _state.value = _state.value.copy(
+            newOrder = _state.value.newOrder.copy(
+                isComplete = result
+            )
+        )
+        Log.i("SetOrderViewModel", "checkOrder: ${_state.value.newOrder}")
+        return result
+    }
 
+    fun resetOrder() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(
+                newOrder = OrderModel(
+                    id = 0,
+                    clientId = "",
+                    clientName = "",
+                    userId = "",
+                    comments = listOf(""),
+                    deliveryTime = "", //fecha de mercadería entregada
+                    date = "", //fecha de carga del pedido
+                    orderDetail = mutableListOf(),
+                    isComplete = false, // si no está completa tiene que ir a una subcolección no al central
+                    inProgress = false,// flags de seguimiento
+                    isFinished = false,// flags de seguimiento
+                    isPending = true,
+                )
+            )
+        }
+    }
 }
