@@ -7,13 +7,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.SendAndArchive
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -107,13 +110,22 @@ fun SetOrderScreen(
                     }
                 },
                 actions = {
-                    Text(
-                        "Enviar",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    IconButton(onClick = { vm.checkOrder(comments) }) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send order")
+                    Column(
+                        modifier = Modifier.padding(1.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        IconButton(
+                            modifier = Modifier.size(30.dp),
+                            onClick = { vm.checkOrder(comments) }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.SendAndArchive,
+                                contentDescription = "Send order"
+                            )
+                        }
+                        Text("Enviar", style = MaterialTheme.typography.labelSmall)
+                    }
+                    IconButton(onClick = {}) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Delete")
                     }
                 }
             )
@@ -149,7 +161,8 @@ fun SetOrderScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = pad),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Razón Social:")
                 Text(state.newOrder.clientName, fontWeight = FontWeight.SemiBold)
@@ -165,7 +178,8 @@ fun SetOrderScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = pad),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Articulos:")
                 IconButton(onClick = { isSetArticles = true }) {
@@ -210,7 +224,6 @@ fun SetOrderScreen(
         }
     }
 }
-
 
 
 
