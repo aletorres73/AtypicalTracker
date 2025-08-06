@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -61,13 +62,33 @@ fun SetOrderScreen(
         vm.event.collect { event ->
             when (event) {
                 is SetOrderViewModel.UiEvent.OrderSent -> {
-                    scope.launch { snackBarHostState.showSnackbar("Pedido enviado") }
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            event.message,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
                     comments = ""
                     vm.resetOrder()
                 }
 
                 is SetOrderViewModel.UiEvent.ShowError -> {
-                    scope.launch { snackBarHostState.showSnackbar(event.message) }
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            event.message,
+                            withDismissAction = true
+                        )
+                    }
+                }
+
+                is SetOrderViewModel.UiEvent.OrderInProgress -> {
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            event.message,
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
                 }
             }
             Log.d("SetOrderScreen", "Event: $event")

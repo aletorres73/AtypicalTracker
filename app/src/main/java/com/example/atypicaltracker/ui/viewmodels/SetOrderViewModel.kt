@@ -57,7 +57,8 @@ class SetOrderViewModel @Inject constructor(
     )
 
     sealed class UiEvent {
-        data object OrderSent : UiEvent()
+        data class OrderSent(val message: String) : UiEvent()
+        data class OrderInProgress(val message: String) : UiEvent()
         data class ShowError(val message: String) : UiEvent()
     }
 
@@ -179,20 +180,28 @@ class SetOrderViewModel @Inject constructor(
     fun checkOrder(comment: String) {
         if (comment.isNotEmpty()) saveComments(comment)
 
-        val order = _state.value.newOrder
-        val isValid = order.orderDetail.isNotEmpty() &&
-                order.clientId.isNotEmpty() &&
-                order.clientName.isNotEmpty() &&
-                order.userId.isNotEmpty()
+        val isValid = _state.value.newOrder.orderDetail.isNotEmpty() &&
+                _state.value.newOrder.clientId.isNotEmpty() &&
+                _state.value.newOrder.clientName.isNotEmpty() &&
+                _state.value.newOrder.userId.isNotEmpty()
 
         _state.update { it.copy(newOrder = it.newOrder.copy(isComplete = isValid)) }
 
         viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            val updatedOrder = _state.value.newOrder
             if (isValid) {
-                _event.emit(UiEvent.OrderSent)
+                _event.emit(UiEvent.OrderInProgress("Enviando pedido..."))
+                val result = orderUsesCases.sendOrder(updatedOrder)
+                if (result) {
+                    _event.emit(UiEvent.OrderSent("Pedido N° ${_state.value.newOrder.id} enviado"))
+//                    resetOrder()
+                } else
+                    _event.emit(UiEvent.ShowError("Error al enviar la orden"))
             } else {
                 _event.emit(UiEvent.ShowError("Pedido incompleto"))
             }
+            _state.update { it.copy(isLoading = true) }
         }
     }
 
