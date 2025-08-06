@@ -55,3 +55,18 @@ data class OrderRemoteResult(
     @set:PropertyName("ID USUARIO")
     var userId: String = ""
 )
+
+fun OrderModel.toOrderRemoteResult() = OrderRemoteResult(
+    id = id,
+    clientId = clientId,
+    clientName = clientName,
+    comments = comments,
+    deliveryTime = deliveryTime,
+    date = date,
+    orderDetail = orderDetail.map { it.toOrderDetailRemoteResult() }.toMutableList(),
+    isComplete = isComplete,
+    inProgress = inProgress,
+    isFinished = isFinished,
+    isPending = isPending,
+    userId = userId
+)

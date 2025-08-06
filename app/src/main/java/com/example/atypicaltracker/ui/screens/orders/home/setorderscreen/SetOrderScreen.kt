@@ -1,0 +1,195 @@
+package com.example.atypicaltracker.ui.screens.orders.home.setorderscreen
+
+import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.atypicaltracker.ui.theme.AtypicalTheme
+import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetOrderScreen(
+    vm: SetOrderViewModel = hiltViewModel(),
+    onBackPressed: () -> Unit = {}
+) {
+    val state by vm.state.collectAsState()
+    val snackBarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var comments by remember { mutableStateOf("") }
+    var isSetClient by remember { mutableStateOf(false) }
+    var isSetArticles by remember { mutableStateOf(false) }
+
+    // 🔹 Observa eventos del ViewModel
+    LaunchedEffect(Unit) {
+        vm.event.collect { event ->
+            when (event) {
+                is SetOrderViewModel.UiEvent.OrderSent -> {
+                    scope.launch { snackBarHostState.showSnackbar("Pedido enviado") }
+                    comments = ""
+                    vm.resetOrder()
+                }
+
+                is SetOrderViewModel.UiEvent.ShowError -> {
+                    scope.launch { snackBarHostState.showSnackbar(event.message) }
+                }
+            }
+            Log.d("SetOrderScreen", "Event: $event")
+            Log.d("SetOrderScreen", "Order: ${state.newOrder}")
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Nuevo pedido", fontSize = 18.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBackPressed) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    Text(
+                        "Enviar",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { vm.checkOrder(comments) }) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send order")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SetClientBottomSheet(isSetClient) { isSetClient = false }
+            SetArticlesBottomSheet(
+                state = state,
+                enabled = isSetArticles,
+                onQueryChange = { vm.filterArticleList(it) },
+                onDismissRequest = { isSetArticles = false },
+                onArticleSelected = { vm.getStockById(it) },
+                onSeasonSelected = { vm.setOnSeason(it) },
+                setCurrentName = { vm.setCurrentName(it) },
+                updateOrderDetail = { vm.upsertOrder(it, false) }
+            )
+
+            val pad = 6.dp
+            Text(
+                "Fecha de carga: ${state.newOrder.date}",
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(pad)
+            )
+
+            // Cliente
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = pad),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Razón Social:")
+                Text(state.newOrder.clientName, fontWeight = FontWeight.SemiBold)
+                IconButton(onClick = { isSetClient = true }) {
+                    Icon(Icons.Filled.AddCircleOutline, contentDescription = "add client")
+                }
+            }
+
+            HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
+
+            // Artículos
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = pad),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Articulos:")
+                IconButton(onClick = { isSetArticles = true }) {
+                    Icon(Icons.Filled.AddCircleOutline, contentDescription = "add article")
+                }
+            }
+
+            LazyColumn(Modifier.padding(horizontal = pad)) {
+                items(state.newOrder.orderDetail, key = { it.id }) { item ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(item.article)
+                            Text("| ${item.color}")
+                            Text("| (${item.modules})")
+                        }
+                        IconButton(onClick = { vm.upsertOrder(item, true) }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "delete")
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
+
+            // Comentarios
+            OutlinedTextField(
+                value = comments,
+                onValueChange = { comments = it },
+                label = { Text("Comentarios") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = pad),
+                singleLine = false,
+                maxLines = 3,
+                colors = OutlinedTextFieldDefaults.colors().copy(
+                    focusedTextColor = AtypicalTheme.colorScheme.onPrimary,
+                    focusedLabelColor = AtypicalTheme.colorScheme.surface,
+                    unfocusedTextColor = AtypicalTheme.colorScheme.surfaceVariant,
+                    unfocusedLabelColor = AtypicalTheme.colorScheme.surfaceVariant,
+                )
+            )
+        }
+    }
+}
+
+
+
+

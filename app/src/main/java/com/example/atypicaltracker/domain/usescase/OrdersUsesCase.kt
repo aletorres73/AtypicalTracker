@@ -1,6 +1,8 @@
 package com.example.atypicaltracker.domain.usescase
 
 import com.example.atypicaltracker.data.repository.OrderRepository
+import com.example.atypicaltracker.domain.model.local.OrderModel
+import com.example.atypicaltracker.domain.model.local.toOrderRemoteResult
 import javax.inject.Inject
 
 class OrdersUseCase @Inject constructor(
@@ -11,5 +13,7 @@ class OrdersUseCase @Inject constructor(
     suspend fun getStockById(id: String) = repository.getStockById(id)
 
     suspend fun getLastOrderId() = repository.getLastOrderId()
+
+    suspend fun sendOrder(order: OrderModel) = repository.setNewOrder(order.toOrderRemoteResult())
 }
 

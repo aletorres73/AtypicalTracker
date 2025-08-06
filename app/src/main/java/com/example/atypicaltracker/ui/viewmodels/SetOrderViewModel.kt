@@ -1,6 +1,5 @@
 package com.example.atypicaltracker.ui.viewmodels
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.UserRepository
@@ -10,8 +9,11 @@ import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.domain.usescase.OrdersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -22,51 +24,56 @@ import javax.inject.Inject
 class SetOrderViewModel @Inject constructor(
     private val orderUsesCases: OrdersUseCase,
     private val userRepository: UserRepository
-) :
-    ViewModel() {
+) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
-    val state: StateFlow<UiState> get() = _state
+    val state: StateFlow<UiState> = _state
+
+    private val _event = MutableSharedFlow<UiEvent>()
+    val event = _event.asSharedFlow()
 
     data class UiState(
         val onSeason: Boolean = true,
         val isLoading: Boolean = false,
         val currentNameArticle: String = "",
-        val articlesList: List<StockModel> = listOf(), // obtengo los nombres de articulos
-        val filteredList: List<StockModel> = listOf(),
-        val detailList: List<StockDetail> = listOf(), // con el nombre obtengo el detalle del stock
+        val articlesList: List<StockModel> = emptyList(),
+        val filteredList: List<StockModel> = emptyList(),
+        val detailList: List<StockDetail> = emptyList(),
         val newOrder: OrderModel = OrderModel(
             id = 0,
-            clientId = "",
-            clientName = "",
+            clientId = "CP01",
+            clientName = "Cliente Prueba",
             userId = "",
-            comments = listOf(""),
-            deliveryTime = "", //fecha de mercadería entregada
-            date = "", //fecha de carga del pedido
+            comments = emptyList(),
+            deliveryTime = "",
+            date = "",
             orderDetail = mutableListOf(),
-            isComplete = false, // si no está completa tiene que ir a una subcolección no al central
-            inProgress = false,// flags de seguimiento
-            isFinished = false,// flags de seguimiento
+            isComplete = false,
+            inProgress = false,
+            isFinished = false,
             isPending = true,
         ),
-//        val orderList: MutableList<OrderModel> = mutableListOf(),
         val errorMessage: String? = null
     )
+
+    sealed class UiEvent {
+        data object OrderSent : UiEvent()
+        data class ShowError(val message: String) : UiEvent()
+    }
 
     init {
         getUser()
         getArticles()
         getLocalDate()
         getLastId()
-        Log.i("SetOrderViewModel", "init: ${_state.value.newOrder}")
     }
 
     private fun getUser() {
         viewModelScope.launch {
             userRepository.user.collect { user ->
-                _state.value =
-                    _state.value.copy(newOrder = _state.value.newOrder.copy(userId = user.userId))
-                Log.i("SetOrderViewModel", "getUser: $user")
+                _state.update {
+                    it.copy(newOrder = it.newOrder.copy(userId = user.userId))
+                }
             }
         }
     }
@@ -74,163 +81,143 @@ class SetOrderViewModel @Inject constructor(
     private fun getLastId() {
         viewModelScope.launch {
             val lastId = orderUsesCases.getLastOrderId()
-            lastId.let {
-                if (it != null) {
-                    _state.value =
-                        _state.value.copy(newOrder = _state.value.newOrder.copy(id = it + 1))
-                } else {
-                    _state.value = _state.value.copy(newOrder = _state.value.newOrder.copy(id = 1))
-                }
+            _state.update {
+                it.copy(newOrder = it.newOrder.copy(id = (lastId ?: 0) + 1))
             }
-            Log.i("SetOrderViewModel", "lastId: ${_state.value.newOrder.id}")
         }
     }
 
     private fun getLocalDate() {
-        viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
-            val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            val formatDate = date.format(Date())
-            _state.value =
-                _state.value.copy(newOrder = _state.value.newOrder.copy(date = formatDate))
-            _state.value = _state.value.copy(isLoading = false)
-            Log.i("SetOrderViewModel", "formatDate: $formatDate")
+        val formatDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+        _state.update {
+            it.copy(newOrder = it.newOrder.copy(date = formatDate))
         }
     }
 
     private fun getArticles() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
+            _state.update { it.copy(isLoading = true) }
             try {
                 val articles = orderUsesCases.getStock(_state.value.onSeason)
-                _state.value = _state.value.copy(
-                    articlesList = articles, isLoading = false,
-                    currentNameArticle = articles.firstOrNull()?.name ?: ""
-                )
-                if (_state.value.currentNameArticle.isNotEmpty())
-                    getStockById(articles.first().id)
+                _state.update {
+                    it.copy(
+                        articlesList = articles,
+                        filteredList = articles,
+                        currentNameArticle = articles.firstOrNull()?.name.orEmpty(),
+                        isLoading = false
+                    )
+                }
+                articles.firstOrNull()?.let { getStockById(it.id) }
             } catch (e: Exception) {
-                _state.value = _state.value.copy(errorMessage = e.message, isLoading = false)
+                _state.update { it.copy(errorMessage = e.message, isLoading = false) }
             }
         }
     }
 
     fun filterArticleList(query: String) {
-        if (query.isEmpty()) getArticles()
-        else {
-            val filteredList = _state.value.articlesList.filter {
-                it.name.contains(query, ignoreCase = true)
-            }
-            _state.value = _state.value.copy(articlesList = filteredList)
-        }
+        val filtered = if (query.isEmpty()) _state.value.articlesList
+        else _state.value.articlesList.filter { it.name.contains(query, true) }
+        _state.update { it.copy(filteredList = filtered) }
     }
 
     private fun saveComments(comment: String) {
-        val trimmed = listOf(comment.trim())
+        val trimmed = comment.trim()
         if (trimmed.isNotEmpty()) {
-            _state.value = _state.value.copy(
-                newOrder = _state.value.newOrder.copy(
-                    comments = trimmed
-                )
-            )
-            Log.i("SetOrderScreen", state.value.newOrder.comments.toString())
+            val updated = _state.value.newOrder.comments.toMutableList().apply { add(trimmed) }
+            _state.update {
+                it.copy(newOrder = it.newOrder.copy(comments = updated))
+            }
         }
     }
 
-
     fun setOnSeason(value: Boolean) {
-        _state.value = _state.value.copy(onSeason = value, detailList = emptyList())
+        _state.update { it.copy(onSeason = value, detailList = emptyList()) }
         getArticles()
     }
 
     fun getStockById(idStock: String) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
+            _state.update { it.copy(isLoading = true) }
             try {
                 val detail = orderUsesCases.getStockById(idStock)
-                _state.value = _state.value.copy(detailList = detail, isLoading = false)
+                _state.update { it.copy(detailList = detail, isLoading = false) }
             } catch (e: Exception) {
-                _state.value = _state.value.copy(errorMessage = e.message, isLoading = false)
+                _state.update { it.copy(errorMessage = e.message, isLoading = false) }
             }
         }
     }
 
     fun setCurrentName(name: String) {
-        _state.value = _state.value.copy(currentNameArticle = name)
+        _state.update { it.copy(currentNameArticle = name) }
     }
 
     fun upsertOrder(order: OrderDetailModel, delete: Boolean) {
         viewModelScope.launch {
             val updatedList = updateOrderList(_state.value.newOrder.orderDetail, order, delete)
-            _state.value = _state.value.copy(
-                newOrder = _state.value.newOrder.copy(orderDetail = updatedList.toMutableList())
-            )
-            Log.i("SetOrderViewModel", "upsertOrder: ${_state.value.newOrder}")
+            _state.update {
+                it.copy(newOrder = it.newOrder.copy(orderDetail = updatedList.toMutableList()))
+            }
         }
     }
 
     private fun updateOrderList(
-        currentList: List<OrderDetailModel>,
+        current: List<OrderDetailModel>,
         order: OrderDetailModel,
         delete: Boolean
     ): List<OrderDetailModel> {
-        val mutable = currentList.toMutableList()
-        val index = mutable.indexOfFirst { it.id == order.id }
+        val list = current.toMutableList()
+        val index = list.indexOfFirst { it.id == order.id }
 
         return when {
-            order.modules == 0 || delete -> {
-                // Eliminar si modules == 0
-                mutable.removeAll { it.id == order.id }
-                mutable
-            }
+            delete -> list.apply { removeAll { it.id == order.id } }
+            index != -1 -> list.apply { this[index] = order }
+            order.modules > 0 -> list.apply { add(order) }
+            else -> list
+        }
+    }
 
-            index != -1 -> {
-                // Reemplazar si existe
-                mutable[index] = order
-                mutable
-            }
+    fun checkOrder(comment: String) {
+        if (comment.isNotEmpty()) saveComments(comment)
 
-            else -> {
-                // Agregar si no existe
-                mutable.add(order)
-                mutable
+        val order = _state.value.newOrder
+        val isValid = order.orderDetail.isNotEmpty() &&
+                order.clientId.isNotEmpty() &&
+                order.clientName.isNotEmpty() &&
+                order.userId.isNotEmpty()
+
+        _state.update { it.copy(newOrder = it.newOrder.copy(isComplete = isValid)) }
+
+        viewModelScope.launch {
+            if (isValid) {
+                _event.emit(UiEvent.OrderSent)
+            } else {
+                _event.emit(UiEvent.ShowError("Pedido incompleto"))
             }
         }
     }
 
-    fun checkOrder(comment: String): Boolean {
-        if (comment.isNotEmpty()) saveComments(comment)
-        val result = _state.value.newOrder.orderDetail.isNotEmpty()
-//                _state.value.newOrder.clientId.isNotEmpty()
-//                _state.value.newOrder.clientName.isNotEmpty() &&
-//                _state.value.newOrder.userId.isNotEmpty() &&
-        _state.value = _state.value.copy(
-            newOrder = _state.value.newOrder.copy(
-                isComplete = result
-            )
-        )
-        Log.i("SetOrderViewModel", "checkOrder: ${_state.value.newOrder}")
-        return result
-    }
-
     fun resetOrder() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(
-                newOrder = OrderModel(
-                    id = 0,
-                    clientId = "",
-                    clientName = "",
-                    userId = "",
-                    comments = listOf(""),
-                    deliveryTime = "", //fecha de mercadería entregada
-                    date = "", //fecha de carga del pedido
-                    orderDetail = mutableListOf(),
-                    isComplete = false, // si no está completa tiene que ir a una subcolección no al central
-                    inProgress = false,// flags de seguimiento
-                    isFinished = false,// flags de seguimiento
-                    isPending = true,
+            _state.update {
+                it.copy(
+                    newOrder = OrderModel(
+                        id = 0,
+                        clientId = "CP01",
+                        clientName = "Cliente Prueba",
+                        userId = "",
+                        comments = emptyList(),
+                        deliveryTime = "",
+                        date = "",
+                        orderDetail = mutableListOf(),
+                        isComplete = false,
+                        inProgress = false,
+                        isFinished = false,
+                        isPending = true,
+                    )
                 )
-            )
+            }
+            getLocalDate()
+            getLastId()
         }
     }
 }

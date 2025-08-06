@@ -17,8 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.atypicaltracker.ui.screens.login.LoginFlow
-import com.example.atypicaltracker.ui.screens.orders.home.OrdersScreen
-import com.example.atypicaltracker.ui.screens.orders.home.SetOrderScreen
+import com.example.atypicaltracker.ui.screens.orders.home.orderscreen.OrdersScreen
+import com.example.atypicaltracker.ui.screens.orders.home.setorderscreen.SetOrderScreen
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
 import com.example.atypicaltracker.ui.screens.stock.detail.StockDetailScreen
 import com.example.atypicaltracker.ui.screens.stock.home.StockScreen

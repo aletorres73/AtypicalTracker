@@ -25,3 +25,10 @@ data class OrderDetailRemoteResult(
     @set:PropertyName("COLOR")
     var color: String = "",
 )
+
+fun OrderDetailModel.toOrderDetailRemoteResult() = OrderDetailRemoteResult(
+    id = id,
+    article = article,
+    quantity = modules,
+    color = color,
+)
