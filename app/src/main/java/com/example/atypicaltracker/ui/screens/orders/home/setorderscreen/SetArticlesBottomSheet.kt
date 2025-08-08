@@ -169,7 +169,7 @@ fun SetArticlesBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = contentPadding),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HorizontalMultiBrowseCarousel(
                         modifier = Modifier
@@ -182,17 +182,56 @@ fun SetArticlesBottomSheet(
                             .padding(vertical = 8.dp, horizontal = 4.dp),
                         state = carouselState,
                         preferredItemWidth = 150.dp,
-                        itemSpacing = 3.dp
+                        itemSpacing = 6.dp
                     ) { page ->
-                        InfoDetailStock(stockSelected = { stockSelected = page }, page, state)
+                        state.detailList.getOrNull(page)?.let { item ->
+                            InfoDetailStock(
+                                stockSelected = { stockSelected = page },
+                                item = item
+                            )
+                        }
                     }
-                    if (state.detailList.isNotEmpty() || stockSelected < state.detailList.size) {
+                    if (state.detailList.isNotEmpty() /*|| stockSelected < state.detailList.size*/) {
+                        val item = state.detailList[stockSelected]
                         Text(
-                            state.detailList[stockSelected].color,
+                            item.color,
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = contentPadding),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            val color = InputChipDefaults.inputChipColors().copy(
+                                disabledLabelColor = AtypicalTheme.colorScheme.onSurface,
+                                disabledSelectedContainerColor = AtypicalTheme.colorScheme.onPrimaryContainer,
+                            )
+                            InputChip(
+                                enabled = false,
+                                selected = true,
+                                onClick = { },
+                                label = { Text(text = "Stock: ${item.stock}") },
+                                colors = color
+                            )
+                            InputChip(
+                                enabled = false,
+                                selected = true,
+                                onClick = { },
+                                label = { Text(text = "En proceso: ${item.production}") },
+                                colors = color
+                            )
+                            InputChip(
+                                enabled = false,
+                                selected = true,
+                                onClick = { },
+                                label = { Text(text = "A despachar: ${item.notDispatched}") },
+                                colors = color
+                            )
+                        }
+
                         HorizontalDivider(
                             color = Color.Gray,
                             modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp)

@@ -20,26 +20,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.atypicaltracker.domain.entities.Images
-import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
+import com.example.atypicaltracker.domain.model.local.StockDetail
 
 @Composable
 fun InfoDetailStock(
     stockSelected: () -> Unit,
-    page: Int,
-    state: SetOrderViewModel.UiState
+    item: StockDetail // usa el tipo real de tu lista
 ) {
     Column(
-        modifier = Modifier
-            .clickable(onClick = { stockSelected() }),
+        modifier = Modifier.clickable(onClick = stockSelected),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier.size(150.dp), // Reducido para que entre en 100.dp de alto
+            modifier = Modifier.size(150.dp),
             contentAlignment = Alignment.Center
         ) {
-            val image = state.detailList[page].image
-            val imageItem =
-                if (image == "Sin imagen") Images.Empty.url else image
+            val imageItem = if (item.image == "Sin imagen") Images.Empty.url else item.image
             AsyncImage(
                 model = imageItem,
                 contentDescription = "set order detail image",
@@ -51,7 +47,7 @@ fun InfoDetailStock(
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = state.detailList[page].color,
+            text = item.color,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
