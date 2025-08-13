@@ -107,7 +107,6 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         composable<NavSetOrder> {
             SetOrderScreen(
                 onBackPressed = { navController.popBackStack() },
-//                onSaveOrder = { Log.i("SetOrderScreen", "onSaveOrder $it") }
             )
         }
 

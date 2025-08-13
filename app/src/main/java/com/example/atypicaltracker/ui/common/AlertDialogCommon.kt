@@ -52,7 +52,7 @@ fun AlertDialogCommon(
                 onClick = { onConfirmation() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text(stringResource(R.string.alertDialogConfirm) /*color = Color.LightGray*/)
+                Text(confirmText)
             }
         },
         dismissButton = {
@@ -60,7 +60,7 @@ fun AlertDialogCommon(
                 onClick = { onDismissRequest() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text(stringResource(R.string.alertDialogDismiss) /*color = Color.LightGray*/)
+                Text(dismissText)
             }
         }
     )

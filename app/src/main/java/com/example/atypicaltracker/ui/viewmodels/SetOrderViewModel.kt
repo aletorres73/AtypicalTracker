@@ -177,7 +177,7 @@ class SetOrderViewModel @Inject constructor(
         }
     }
 
-    fun checkOrderEmpty() = _state.value.newOrder.orderDetail.isNotEmpty()
+    fun checkOrderEmpty() = _state.value.newOrder.orderDetail.isEmpty()
 
     fun checkOrder(comment: String) {
         if (comment.isNotEmpty()) saveComments(comment)

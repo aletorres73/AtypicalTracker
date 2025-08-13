@@ -61,8 +61,17 @@ fun SetOrderScreen(
     var comments by remember { mutableStateOf("") }
     var isSetClient by remember { mutableStateOf(false) }
     var isSetArticles by remember { mutableStateOf(false) }
-    var isBackPressed by remember { mutableStateOf(false) }
-    var orderIsEmpty by remember { mutableStateOf(false) }
+    var showSaveDialog by remember { mutableStateOf(false) }
+
+    fun handleBackPress() {
+        val isEmpty = vm.checkOrderEmpty()
+        if (isEmpty) {
+            onBackPressed() // No hay nada, volver directamente
+        } else {
+            // Mostrar el diálogo para guardar o descartar
+            showSaveDialog = true
+        }
+    }
 
     // 🔹 Observa eventos del ViewModel
     LaunchedEffect(Unit) {
@@ -102,20 +111,19 @@ fun SetOrderScreen(
             Log.d("SetOrderScreen", "Order: ${state.newOrder}")
         }
     }
-    LaunchedEffect(isBackPressed) {
-        if (isBackPressed) {
-            orderIsEmpty = vm.checkOrderEmpty()
-            isBackPressed = false
-        }
-    }
-    BackHandler {
-        orderIsEmpty = vm.checkOrderEmpty()
-    }
 
-    if (orderIsEmpty)
+    BackHandler { handleBackPress() }
+
+    if (showSaveDialog)
         AlertDialogCommon(
-            onDismissRequest = { orderIsEmpty = false },
-            onConfirmation = { orderIsEmpty = false },
+            onDismissRequest = {
+                showSaveDialog = false
+                onBackPressed()
+            },
+            onConfirmation = {
+                showSaveDialog =
+                    false /*todo guardar orden en colección usuario y volver a pantalla anterior*/
+            },
             dialogTitle = "Guardar pedido",
             dialogText = "¿Guardar el pedido para otro momento?",
             confirmText = "Guardar",
@@ -129,7 +137,7 @@ fun SetOrderScreen(
             TopAppBar(
                 title = { Text("Nuevo pedido", fontSize = 18.sp) },
                 navigationIcon = {
-                    IconButton(onClick = { isBackPressed = true }) {
+                    IconButton(onClick = { handleBackPress() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
