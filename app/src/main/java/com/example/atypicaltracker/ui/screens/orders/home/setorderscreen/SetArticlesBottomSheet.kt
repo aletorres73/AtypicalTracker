@@ -191,7 +191,7 @@ fun SetArticlesBottomSheet(
                             )
                         }
                     }
-                    if (state.detailList.isNotEmpty() /*|| stockSelected < state.detailList.size*/) {
+                    if (state.detailList.isNotEmpty() && stockSelected < state.detailList.size) {
                         val item = state.detailList[stockSelected]
                         Text(
                             item.color,
