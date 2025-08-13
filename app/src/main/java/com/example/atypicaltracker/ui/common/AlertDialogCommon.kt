@@ -22,6 +22,8 @@ fun AlertDialogCommon(
     onConfirmation: () -> Unit,
     dialogTitle: String,
     dialogText: String,
+    confirmText: String = stringResource(R.string.alertDialogConfirm),
+    dismissText: String = stringResource(R.string.alertDialogDismiss),
     icon: ImageVector,
 ) {
     AlertDialog(

@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.orders.home.setorderscreen
 
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,8 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.SendAndArchive
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel
 import kotlinx.coroutines.launch
@@ -59,6 +61,8 @@ fun SetOrderScreen(
     var comments by remember { mutableStateOf("") }
     var isSetClient by remember { mutableStateOf(false) }
     var isSetArticles by remember { mutableStateOf(false) }
+    var isBackPressed by remember { mutableStateOf(false) }
+    var orderIsEmpty by remember { mutableStateOf(false) }
 
     // 🔹 Observa eventos del ViewModel
     LaunchedEffect(Unit) {
@@ -98,6 +102,26 @@ fun SetOrderScreen(
             Log.d("SetOrderScreen", "Order: ${state.newOrder}")
         }
     }
+    LaunchedEffect(isBackPressed) {
+        if (isBackPressed) {
+            orderIsEmpty = vm.checkOrderEmpty()
+            isBackPressed = false
+        }
+    }
+    BackHandler {
+        orderIsEmpty = vm.checkOrderEmpty()
+    }
+
+    if (orderIsEmpty)
+        AlertDialogCommon(
+            onDismissRequest = { orderIsEmpty = false },
+            onConfirmation = { orderIsEmpty = false },
+            dialogTitle = "Guardar pedido",
+            dialogText = "¿Guardar el pedido para otro momento?",
+            confirmText = "Guardar",
+            dismissText = "Descartar",
+            icon = Icons.Default.Cloud
+        )
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
@@ -105,7 +129,7 @@ fun SetOrderScreen(
             TopAppBar(
                 title = { Text("Nuevo pedido", fontSize = 18.sp) },
                 navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
+                    IconButton(onClick = { isBackPressed = true }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -123,9 +147,6 @@ fun SetOrderScreen(
                             )
                         }
                         Text("Enviar", style = MaterialTheme.typography.labelSmall)
-                    }
-                    IconButton(onClick = {}) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Delete")
                     }
                 }
             )
