@@ -70,3 +70,20 @@ fun OrderModel.toOrderRemoteResult() = OrderRemoteResult(
     isPending = isPending,
     userId = userId
 )
+
+fun OrderRemoteResult.toOrderModel() = OrderModel(
+    id = id,
+    clientId = clientId,
+    clientName = clientName,
+    comments = comments,
+    deliveryTime = deliveryTime,
+    date = date,
+    orderDetail = orderDetail.map { it.toOrderDetailModel() }.toMutableList(),
+    isComplete = isComplete,
+    inProgress = inProgress,
+    isFinished = isFinished,
+    isPending = isPending,
+    userId = userId
+
+
+)

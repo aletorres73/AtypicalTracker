@@ -32,3 +32,10 @@ fun OrderDetailModel.toOrderDetailRemoteResult() = OrderDetailRemoteResult(
     quantity = modules,
     color = color,
 )
+
+fun OrderDetailRemoteResult.toOrderDetailModel() = OrderDetailModel(
+    id = id,
+    article = article,
+    modules = quantity,
+    color = color,
+)

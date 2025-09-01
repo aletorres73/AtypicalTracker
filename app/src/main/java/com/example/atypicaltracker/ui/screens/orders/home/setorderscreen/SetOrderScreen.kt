@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.SendAndArchive
 import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -124,11 +123,11 @@ fun SetOrderScreen(
                 showSaveDialog =
                     false /*todo guardar orden en colección usuario y volver a pantalla anterior*/
             },
-            dialogTitle = "Guardar pedido",
-            dialogText = "¿Guardar el pedido para otro momento?",
-            confirmText = "Guardar",
+            dialogTitle = "Descartar pedido",
+            dialogText = "¿Descartar el pedido actual?",
+            confirmText = "Continuar",
             dismissText = "Descartar",
-            icon = Icons.Default.Cloud
+            icon = Icons.Default.Delete
         )
 
     Scaffold(

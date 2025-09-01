@@ -110,4 +110,23 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
             null
         }
     }
+
+    suspend fun getOrders(field: String, value: Boolean): List<OrderRemoteResult> {
+        return try {
+            val querySnapshot = db.collection(COLLECTION_ORDERS)
+                .whereEqualTo(field, value)
+                .get()
+                .await()
+
+            Log.i("OrderService", "Orders fetched successfully: $querySnapshot")
+
+            querySnapshot.documents.mapNotNull { documentSnapshot ->
+                documentSnapshot.toObject(OBJECT_ORDER)
+            }
+        } catch (e: Exception) {
+            Log.e("OrderService", "Error getting orders", e)
+            emptyList()
+        }
+
+    }
 }

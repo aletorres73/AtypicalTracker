@@ -100,13 +100,13 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                 onSetNewOrderClick = { navController.navigate(NavSetOrder) },
                 onNavigation = { route ->
                     navigationBottomBar(route, navController, userEmail)
-                }
+                },
             )
         }
 
         composable<NavSetOrder> {
             SetOrderScreen(
-                onBackPressed = { navController.popBackStack() },
+                onBackPressed = { navController.navigate(NavOrders) },
             )
         }
 

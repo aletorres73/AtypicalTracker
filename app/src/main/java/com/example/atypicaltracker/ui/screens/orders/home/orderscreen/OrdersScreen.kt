@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -34,36 +35,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.atypicaltracker.domain.entities.OrderStatus
 import com.example.atypicaltracker.domain.model.local.OrderModel
+import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.common.MainTopAppBar
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
+import com.example.atypicaltracker.ui.viewmodels.OrdersViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersScreen(
+    vm: OrdersViewModel = hiltViewModel(),
     onNavigation: (Any) -> Unit = {},
-    onSetNewOrderClick: () -> Unit = {}
+    onSetNewOrderClick: () -> Unit = {},
 ) {
+    val state by vm.state.collectAsState()
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
-    val orderList = (1..5).map {
-        OrderModel(
-            id = it,
-            clientId = "C0$it",
-            clientName = "Cliente $it",
-            comments = listOf(),
-            userId = "U$it",
-            deliveryTime = "0$it/05/2025",
-            date = "25/04/2025",
-            orderDetail = mutableListOf(),
-            isComplete = false,
-            inProgress = false,
-            isFinished = false,
-            isPending = true,
-        )
-    }
 
     Scaffold(
         topBar = {
@@ -94,17 +85,23 @@ fun OrdersScreen(
                         selected = selectedTabIndex == index,
                         onClick = {
                             selectedTabIndex = index
+                            when (selectedTabIndex) {
+                                0 -> vm.getOrders(OrderStatus.Pending)
+                                1 -> vm.getOrders(OrderStatus.InProgress)
+                                2 -> vm.getOrders(OrderStatus.Completed)
+                            }
                             Log.i("OrdersScreen", "On tab: $title")
                         }
                     )
                 }
             }
             Box(contentAlignment = Alignment.Center) {
+                LoadingIndicator(state.isLoading)
                 LazyColumn(
                     modifier = Modifier.padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(orderList, key = { it.id }) {
+                    items(state.orderList, key = { it.id }) {
                         OrderCard(order = it)
                     }
                 }
@@ -160,6 +157,22 @@ fun OrdersTopBar(scrollBehavior: TopAppBarScrollBehavior) {
 @Preview
 @Composable
 fun OrdersScreenPreview() {
+    val orderList = (1..5).map {
+        OrderModel(
+            id = it,
+            clientId = "C0$it",
+            clientName = "Cliente $it",
+            comments = listOf(),
+            userId = "U$it",
+            deliveryTime = "0$it/05/2025",
+            date = "25/04/2025",
+            orderDetail = mutableListOf(),
+            isComplete = false,
+            inProgress = false,
+            isFinished = false,
+            isPending = true,
+        )
+    }
     OrdersScreen()
 }
 

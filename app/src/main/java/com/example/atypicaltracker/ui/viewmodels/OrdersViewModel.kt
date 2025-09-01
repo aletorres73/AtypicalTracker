@@ -1,7 +1,9 @@
 package com.example.atypicaltracker.ui.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.atypicaltracker.domain.entities.OrderStatus
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.domain.usescase.OrdersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,45 +23,22 @@ class OrdersViewModel @Inject constructor(
 
     data class UiState(
         val isLoading: Boolean = false,
-        /*        val current: OrderModel = OrderModel(
-                    id = 0,
-                    clientId = "",
-                    clientName = "",
-                    comments = listOf(),
-                    deliveryTime = "",
-                    date = "",
-                    orderDetail = listOf(),
-                    isEmpty = true,
-                    inProgress = false,
-                    userId = "",
-                    isFinished = false,
-                    isPending = true
-                ),*/
-        val orderList: MutableList<OrderModel> = mutableListOf(),
-        val selectedTabIndex: Int = 0,
+        val orderList: List<OrderModel> = emptyList(),
         val errorMessage: String? = null
     )
 
-    fun saveOrder(order: OrderModel) {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, errorMessage = null) }
-//            val success = ordersUseCase.loadOrMergeOrder(order)
-            val success = setNewOrder(order)
-            _state.update {
-                it.copy(
-                    isLoading = false,
-//                    current = order,
-                    errorMessage = if (!success) "Error al guardar el pedido" else null
-                )
-            }
-        }
+    init {
+        getOrders(orderStatus = OrderStatus.Pending)
     }
 
-    private fun setNewOrder(order: OrderModel): Boolean {
-        return try {
-            _state.value.orderList.add(order)
-        } catch (e: Exception) {
-            false
+    fun getOrders(orderStatus: OrderStatus) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            val orderList = ordersUseCase.getOrders(orderStatus)
+
+            _state.update { it.copy(isLoading = false, orderList = orderList) }
+            Log.i("OrdersViewModel", "Orders: $orderList")
+
         }
     }
 }
