@@ -7,3 +7,7 @@ data class Users(
     val email: String = "",
     val rol: String = "" // user, admin, dev
 )
+
+fun Users.isIncomplete(): Boolean {
+    return userId.isEmpty() || name.isEmpty() || lastName.isEmpty() || email.isEmpty() || rol.isEmpty()
+}

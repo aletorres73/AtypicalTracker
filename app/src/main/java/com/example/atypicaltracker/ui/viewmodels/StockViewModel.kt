@@ -45,40 +45,43 @@ class StockViewModel @Inject constructor(
             init(false, email, index)
     }
 
-    fun init(onSeason: Boolean, email: String, index: Int) {
-        state = state.copy(loading = true, selectedTabIndex = index)
-        viewModelScope.launch {
-            try {
-                state = state.copy(
-                    dataList = repository.fetchStockBySeason(onSeason),
-                    lastUpdate = repository.lastUpdateDate()
-                )
-                if (state.dataList.isNotEmpty()) {
+    fun init(onSeason: Boolean, email: String, index: Int, enable: Boolean = true) {
+        if (enable) {
+            state = state.copy(loading = true, selectedTabIndex = index)
+            viewModelScope.launch {
+                try {
                     state = state.copy(
-                        loading = false,
-                        stock = state.dataList,
-                        isReadyListenerToRefresh = false,
+                        dataList = repository.fetchStockBySeason(onSeason),
+                        lastUpdate = repository.lastUpdateDate()
                     )
-                }
+                    if (state.dataList.isNotEmpty()) {
+                        state = state.copy(
+                            loading = false,
+                            stock = state.dataList,
+                            isReadyListenerToRefresh = false,
+                        )
+                    }
 
-                // Escuchar actualizaciones en paralelo
-                launch {
-                    repository.lastUpdateListener().collect { result ->
-                        if (result.isNotEmpty()) {
-                            state = state.copy(
-                                lastUpdate = result,
-                                isReadyListenerToRefresh = true
-                            )
+                    // Escuchar actualizaciones en paralelo
+                    launch {
+                        repository.lastUpdateListener().collect { result ->
+                            if (result.isNotEmpty()) {
+                                state = state.copy(
+                                    lastUpdate = result,
+                                    isReadyListenerToRefresh = true
+                                )
+                            }
                         }
                     }
-                }
 
-                userRepository.getUserByEmail(email).collect { user ->
-                    state = state.copy(user = user)
-                }
+                    userRepository.getUserByEmail(email).collect { user ->
+                        state = state.copy(user = user)
+                    }
 
-            } catch (e: Exception) {
-                Log.e("StockViewModel", "Error en init(): ${e.message}", e)
+                } catch (e: Exception) {
+                    Log.e("StockViewModel", "Error en init(): ${e.message}", e)
+                    state = state.copy(user = Users())
+                }
             }
         }
     }
