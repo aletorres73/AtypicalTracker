@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.orders.home.orderscreen
 
 import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,7 +103,9 @@ fun OrdersScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(state.orderList, key = { it.id }) {
-                        OrderCard(order = it)
+                        OrderCard(order = it) {
+                            //Todo abrir detalle de orden
+                        }
                     }
                 }
             }
@@ -111,26 +114,22 @@ fun OrdersScreen(
 }
 
 @Composable
-fun OrderCard(order: OrderModel) {
-    Row(
+fun OrderCard(order: OrderModel, onClickListener: () -> Unit) {
+    Column(
         modifier = Modifier
+            .clickable { onClickListener() }
             .fillMaxWidth()
             .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             InfoText(text = "Pedido:", value = order.id.toString())
-            InfoText(text = "Cliente:", value = order.clientId)
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
             InfoText(text = "Fecha:", value = order.date)
-            InfoText(text = "Entrega:", value = order.deliveryTime)
         }
+        InfoText(text = "Cliente:", value = order.clientName)
     }
     HorizontalDivider()
 }
