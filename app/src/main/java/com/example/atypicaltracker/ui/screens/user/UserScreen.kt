@@ -2,7 +2,7 @@ package com.example.atypicaltracker.ui.screens.user
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -65,65 +65,70 @@ fun UserScreen(
         bottomBar = { NavigationBottomBar { result -> onNavigationBottomBar(result) } }
     ) { paddingValues ->
         LoadingIndicator(state.value.loading)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            val textColor = OutlinedTextFieldDefaults.colors().copy(
-                focusedTextColor = AtypicalTheme.colorScheme.onPrimary,
-                unfocusedTextColor = AtypicalTheme.colorScheme.surfaceVariant,
-                unfocusedLeadingIconColor = AtypicalTheme.colorScheme.surfaceVariant
-            )
-            val textColorLabel = AtypicalTheme.colorScheme.onPrimary
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Nombre", color = textColorLabel) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = textColor
-            )
+        DataUser(paddingValues, name, lastName, email, rol)
+    }
+}
 
-            OutlinedTextField(
-                value = lastName,
-                onValueChange = { lastName = it },
-                label = { Text("Apellido", color = textColorLabel) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = textColor
-            )
+@Composable
+fun DataUser(
+    paddingValues: PaddingValues,
+    name: String,
+    lastName: String,
+    email: String,
+    rol: String,
+    onNameChange: (String) -> Unit = {},
+    onLastNameChange: (String) -> Unit = {},
+    onEmailChange: (String) -> Unit = {},
+    onRolChange: (String) -> Unit = {},
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(paddingValues),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val textColor = OutlinedTextFieldDefaults.colors().copy(
+            focusedTextColor = AtypicalTheme.colorScheme.onSurface,
+            unfocusedTextColor = AtypicalTheme.colorScheme.onSurface,
+            unfocusedLeadingIconColor = AtypicalTheme.colorScheme.onSurface
+        )
+        val textColorLabel = AtypicalTheme.colorScheme.onSurface
+        OutlinedTextField(
+            value = name,
+            onValueChange = { onNameChange(it) },
+            label = { Text("Nombre", color = textColorLabel) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = textColor
+        )
 
-            OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
-                label = { Text("Email", color = textColorLabel) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = textColor,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-            )
+        OutlinedTextField(
+            value = lastName,
+            onValueChange = { onLastNameChange(it) },
+            label = { Text("Apellido", color = textColorLabel) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = textColor
+        )
 
-            OutlinedTextField(
-                value = if (rol == "user") "Vendedor" else rol,
-                onValueChange = { rol = it },
-                label = { Text("Rol", color = textColorLabel) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = textColor,
-                singleLine = true,
-            )
+        OutlinedTextField(
+            value = email,
+            onValueChange = { onEmailChange(it) },
+            label = { Text("Email", color = textColorLabel) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = textColor,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        )
 
-            /*            if (isEditable) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            ElevatedButton(
-                                onClick = {*//*Guardar datos en el servidor*//* },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text("Guardar cambios")
-                }
-            }*/
-        }
+        OutlinedTextField(
+            enabled = false,
+            value = if (rol == "user" || rol == "") "Vendedor" else rol,
+            onValueChange = { },
+            label = { Text("Rol", color = textColorLabel) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = textColor,
+            singleLine = true,
+        )
     }
 }

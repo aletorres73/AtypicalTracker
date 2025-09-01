@@ -1,34 +1,34 @@
 package com.example.atypicaltracker.ui.screens.stock.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,7 +36,10 @@ import com.example.atypicaltracker.domain.model.local.isIncomplete
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
+import com.example.atypicaltracker.ui.screens.user.DataUser
+import com.example.atypicaltracker.ui.theme.AtypicalTheme
 import com.example.atypicaltracker.ui.viewmodels.StockViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +56,7 @@ fun StockScreen(
     val isSearchBarVisible = state.isSearchBarVisible
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showOverlay by remember { mutableStateOf(false) }
-
+    var completeDataUser by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
 
     if (showDialog) {
@@ -69,6 +72,8 @@ fun StockScreen(
             icon = Icons.AutoMirrored.Filled.Logout
         )
     }
+
+    CompleteDataUserBottomSheet(completeDataUser, email) { completeDataUser = false }
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -153,41 +158,69 @@ fun StockScreen(
                 }
             }
         }
-        // ✅ Overlay que bloquea interacción
-        if (showOverlay) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.6f))
-                    .clickable(enabled = false) { }
+        ShowOverlay(showOverlay) { completeDataUser = true }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CompleteDataUserBottomSheet(
+    completeDataUser: Boolean,
+    userEmail: String,
+    onDismissRequest: () -> Unit
+) {
+    if (completeDataUser) {
+        val sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+        )
+        val scope = rememberCoroutineScope()
+
+        var name by remember { mutableStateOf("") }
+        var lastName by remember { mutableStateOf("") }
+        var email by remember { mutableStateOf(userEmail) }
+        var rol by remember { mutableStateOf("") }
+
+        ModalBottomSheet(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 1200.dp),
+            containerColor = AtypicalTheme.colorScheme.surfaceVariant,
+            sheetState = sheetState,
+            onDismissRequest = {
+                scope.launch { sheetState.hide() }
+                onDismissRequest()
+            },
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Text(
+                    text = "Completar datos de usuario:",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                DataUser(
+                    paddingValues = PaddingValues(horizontal = 8.dp),
+                    name = name,
+                    lastName = lastName,
+                    email = email,
+                    rol = rol,
+                    onNameChange = { name = it },
+                    onLastNameChange = { lastName = it },
+                    onEmailChange = { email = it },
+                    onRolChange = { rol = it },
+                )
+                Button(
+                    onClick = {
+/*                        scope.launch { sheetState.hide() }
+                        onDismissRequest()*/
+                    },
                 ) {
-                    Text(
-                        "Datos de usuario incompletos:",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text("Para continuar, debes completar tus datos.")
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = {
-                        showOverlay = false
-                        onNavigation("ProfileScreen")
-                    }) {
-                        Text("Completar ahora")
-                    }
+                    Text("Actualizar información")
                 }
             }
+
         }
     }
 }
+
 
