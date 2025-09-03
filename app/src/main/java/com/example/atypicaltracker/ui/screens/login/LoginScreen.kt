@@ -18,13 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.R
 import com.example.atypicaltracker.ui.theme.Screen
-import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 
 @Composable
 fun LoginScreen(
-    onLoginClickOk: (email: String) -> Unit,
-    onLoginClickFail: () -> Unit,
-    vm: LoginViewModel,
+    onLoginClickOk: (email: String, password: String) -> Unit,
     padding: PaddingValues
 ) {
     Screen {
@@ -51,8 +48,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                onLoginClickFail = onLoginClickFail,
-                vm = vm
+                onClickButton = { email, password -> onLoginClickOk(email, password) },
             )
             Spacer(modifier = Modifier.weight(1f))
         }

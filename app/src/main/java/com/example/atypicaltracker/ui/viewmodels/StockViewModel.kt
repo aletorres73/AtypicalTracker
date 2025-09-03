@@ -191,7 +191,7 @@ class StockViewModel @Inject constructor(
         viewModelScope.launch {
             _event.update { UiEvent.LoadingUser("Cargando datos de usuario") }
             state = state.copy(loadingUser = true)
-            userRepository.getUserByEmail(email).collect { user ->
+            userRepository.user.collect { user ->
                 state = state.copy(user = user, loading = false)
                 if (!user.isIncomplete()) {
                     _event.update { UiEvent.Stock("Stock") }

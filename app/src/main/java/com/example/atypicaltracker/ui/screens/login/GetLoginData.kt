@@ -22,13 +22,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.atypicaltracker.ui.viewmodels.LoginViewModel
 
 @Composable
 fun GetLoginData(
-    vm: LoginViewModel,
     modifier: Modifier = Modifier,
-    onLoginClickFail: () -> Unit
+    onClickButton: (email: String, password: String) -> Unit
 ) {
     var password by rememberSaveable { mutableStateOf("") }
     var passwordHidden by rememberSaveable { mutableStateOf(true) }
@@ -62,12 +60,7 @@ fun GetLoginData(
     )
 
     Button(
-        onClick = {
-            vm.getUserData(email, password) { isLogged ->
-                if (!isLogged)
-                    onLoginClickFail()
-            }
-        },
+        onClick = { onClickButton(email, password) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),

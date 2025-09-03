@@ -31,6 +31,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
     val navController = rememberNavController()
     var isOnSeason by rememberSaveable { mutableStateOf(false) }
     var userEmail by rememberSaveable { mutableStateOf("") }
+    var isShowingOverlay by rememberSaveable { mutableStateOf(false) }
 
     NavHost(
         modifier = modifier,
@@ -64,8 +65,12 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                     navController.navigate(PdfPreview)
                 },
                 email = userEmail,
+                blockBottomBarNavigation = { isShowingOverlay = it },
                 onNavigation = { route ->
-                    navigationBottomBar(route, navController, userEmail)
+                    navigationBottomBar(
+                        route, navController, userEmail,
+                        isShowingOverlay
+                    )
                 }
             )
         }
@@ -78,7 +83,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                     navigationBottomBar(
                         route,
                         navController,
-                        userEmail
+                        userEmail,
                     )
                 }
             )
@@ -111,28 +116,35 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavLogin> {
-            LoginFlow(navController)
-        }
-
-        composable<PdfPreview> {
-            PdfScreen(isOnSeason) {
-                navController.popBackStack()
+            LoginFlow { onResult ->
+                navController.navigate(onResult) {
+                    popUpTo(NavLogin) { inclusive = true }
+                }
             }
+
+            composable<PdfPreview> {
+                PdfScreen(isOnSeason) {
+                    navController.popBackStack()
+                }
+            }
+
         }
 
     }
-
 }
 
 private fun navigationBottomBar(
     route: Any,
     navController: NavHostController,
-    userEmail: String
+    userEmail: String,
+    disable: Boolean = false,
 ) {
-    when (route) {
-        NavStock -> navController.navigate(NavStock(userEmail))
-        NavUser -> navController.navigate(NavUser(userEmail))
-        NavOrders -> navController.navigate(NavOrders)
+    if (!disable) {
+        when (route) {
+            NavStock -> navController.navigate(NavStock(userEmail))
+            NavUser -> navController.navigate(NavUser(userEmail))
+            NavOrders -> navController.navigate(NavOrders)
+        }
     }
 }
 
