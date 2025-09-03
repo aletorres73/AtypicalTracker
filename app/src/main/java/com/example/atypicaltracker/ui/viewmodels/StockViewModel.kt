@@ -12,7 +12,14 @@ import com.example.atypicaltracker.data.repository.StockRepository
 import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.domain.model.local.Users
+import com.example.atypicaltracker.domain.model.local.isIncomplete
+import com.example.atypicaltracker.domain.model.local.nextId
+import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,11 +33,25 @@ class StockViewModel @Inject constructor(
     var state by mutableStateOf(UiState())
         private set
 
+    private val _event = MutableStateFlow<UiEvent>(UiEvent.CheckUser())
+    val event: StateFlow<UiEvent> = _event.asStateFlow()
+
+    sealed class UiEvent {
+        data object Init : UiEvent()
+        data class CheckUser(val message: String = "") : UiEvent()
+        data class Stock(val message: String) : UiEvent()
+        data class ShowError(val message: String) : UiEvent()
+        data class LoadingUser(val message: String) : UiEvent()
+    }
+
     data class UiState(
         val loading: Boolean = false,
+        val loadingUser: Boolean = false,
+        val updatingDataUser: Boolean = false,
         val stock: List<StockModel> = emptyList(),
         val dataList: List<StockModel> = emptyList(),
         val user: Users = Users(),
+        val lastId: String = "",
         val isSearchBarVisible: Boolean = false,
         val query: TextFieldValue = TextFieldValue(),
         val selectedTabIndex: Int = 0,
@@ -38,52 +59,58 @@ class StockViewModel @Inject constructor(
         val isReadyListenerToRefresh: Boolean = false
     )
 
-    fun setSelectedTabIndex(index: Int, email: String) {
-        if (index == 0)
-            init(true, email, index)
-        else
-            init(false, email, index)
+    init {
+        viewModelScope.launch {
+            userRepository.user.collect { state = state.copy(user = it) }
+            if (state.user.isIncomplete())
+                _event.update { UiEvent.Init }
+            else
+                _event.update { UiEvent.Stock("Stock") }
+        }
     }
 
-    fun init(onSeason: Boolean, email: String, index: Int, enable: Boolean = true) {
-        if (enable) {
-            state = state.copy(loading = true, selectedTabIndex = index)
-            viewModelScope.launch {
-                try {
-                    state = state.copy(
-                        dataList = repository.fetchStockBySeason(onSeason),
-                        lastUpdate = repository.lastUpdateDate()
-                    )
-                    if (state.dataList.isNotEmpty()) {
-                        state = state.copy(
-                            loading = false,
-                            stock = state.dataList,
-                            isReadyListenerToRefresh = false,
-                        )
-                    }
 
-                    // Escuchar actualizaciones en paralelo
-                    launch {
-                        repository.lastUpdateListener().collect { result ->
-                            if (result.isNotEmpty()) {
-                                state = state.copy(
-                                    lastUpdate = result,
-                                    isReadyListenerToRefresh = true
-                                )
-                            }
+    fun setSelectedTabIndex(index: Int) {
+        if (index == 0)
+            loadStock(true, index)
+        else
+            loadStock(false, index)
+    }
+
+    fun loadStock(onSeason: Boolean, index: Int) {
+
+        state = state.copy(loading = true, selectedTabIndex = index)
+        viewModelScope.launch {
+            try {
+                state = state.copy(
+                    dataList = repository.fetchStockBySeason(onSeason),
+                    lastUpdate = repository.lastUpdateDate(),
+                )
+                if (state.dataList.isNotEmpty()) {
+                    state = state.copy(
+                        loading = false,
+                        stock = state.dataList,
+                        isReadyListenerToRefresh = false,
+                    )
+                }
+
+                // Escuchar actualizaciones en paralelo
+                launch {
+                    repository.lastUpdateListener().collect { result ->
+                        if (result.isNotEmpty()) {
+                            state = state.copy(
+                                lastUpdate = result,
+                                isReadyListenerToRefresh = true
+                            )
                         }
                     }
-
-                    userRepository.getUserByEmail(email).collect { user ->
-                        state = state.copy(user = user)
-                    }
-
-                } catch (e: Exception) {
-                    Log.e("StockViewModel", "Error en init(): ${e.message}", e)
-                    state = state.copy(user = Users())
                 }
+            } catch (e: Exception) {
+                Log.e("StockViewModel", "Error en init(): ${e.message}", e)
+                state = state.copy(user = Users())
             }
         }
+
     }
 
     fun saveQuery(valueQuery: TextFieldValue) {
@@ -138,5 +165,42 @@ class StockViewModel @Inject constructor(
             authRepository.signOutUser()
         }
     }
+
+    suspend fun getLastUserId() {
+        userRepository.getLastUserID().collect { lastId ->
+            state = state.copy(lastId = lastId.nextId())
+        }
+    }
+
+    fun updateDataUser(user: Users) {
+        viewModelScope.launch {
+            state = state.copy(updatingDataUser = true)
+            Log.i("StockViewModel", "updateDataUser: $user")
+            val result = userRepository.saveUser(user)
+            state = if (result) {
+                checkUser(user.email)
+                state.copy(user = user, updatingDataUser = false)
+            } else {
+                checkUser(user.email)
+                state.copy(updatingDataUser = false)
+            }
+        }
+    }
+
+    fun checkUser(email: String) {
+        viewModelScope.launch {
+            _event.update { UiEvent.LoadingUser("Cargando datos de usuario") }
+            state = state.copy(loadingUser = true)
+            userRepository.getUserByEmail(email).collect { user ->
+                state = state.copy(user = user, loading = false)
+                if (!user.isIncomplete()) {
+                    _event.update { UiEvent.Stock("Stock") }
+                } else {
+                    _event.update { UiEvent.CheckUser("Completar datos de usuario") }
+                }
+            }
+        }
+    }
+
 }
 

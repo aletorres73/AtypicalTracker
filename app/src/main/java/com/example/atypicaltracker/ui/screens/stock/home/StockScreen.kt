@@ -1,13 +1,17 @@
 package com.example.atypicaltracker.ui.screens.stock.home
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Button
@@ -22,6 +26,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.atypicaltracker.domain.model.local.Users
 import com.example.atypicaltracker.domain.model.local.isIncomplete
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.common.LoadingIndicator
@@ -52,12 +58,14 @@ fun StockScreen(
     vm: StockViewModel = hiltViewModel()
 ) {
     val state = vm.state
+    val event by vm.event.collectAsState()
     val query = state.query
     val isSearchBarVisible = state.isSearchBarVisible
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showOverlay by remember { mutableStateOf(false) }
     var completeDataUser by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     if (showDialog) {
         AlertDialogCommon(
@@ -73,7 +81,16 @@ fun StockScreen(
         )
     }
 
-    CompleteDataUserBottomSheet(completeDataUser, email) { completeDataUser = false }
+    CompleteDataUserBottomSheet(
+        lastId = state.lastId,
+        completeDataUser = completeDataUser,
+        userEmail = email,
+        onDismissRequest = { completeDataUser = false },
+        onDataUpdated = { user ->
+            vm.updateDataUser(user)
+            completeDataUser = false
+        }
+    )
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -103,71 +120,92 @@ fun StockScreen(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         )
         { paddingValues ->
-
-            LaunchedEffect(Unit) {
-                if (state.user.isIncomplete())
-                    showOverlay = true
-                vm.init(
-                    state.selectedTabIndex == 0,
-                    email,
-                    state.selectedTabIndex,
-                    enable = !showOverlay
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                val tabs = listOf("New Season", "Preview Season")
-                TabRow(selectedTabIndex = state.selectedTabIndex) {
-                    tabs.forEachIndexed { index, title ->
-                        Tab(
-                            selected = state.selectedTabIndex == index,
-                            onClick = { vm.setSelectedTabIndex(index, email) },
-                            text = { Text(text = title) }
-                        )
-                    }
+            when (event) {
+                StockViewModel.UiEvent.Init -> {
+                    vm.checkUser(email)
                 }
 
-                if (state.lastUpdate.isNotEmpty()) {
-                    Text(
-                        text = "Última actualización: ${state.lastUpdate}",
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
+                is StockViewModel.UiEvent.ShowError -> {}
+                is StockViewModel.UiEvent.Stock -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                    ) {
+                        LaunchedEffect(Unit) {
+                            vm.loadStock(
+                                state.selectedTabIndex == 0,
+                                state.selectedTabIndex,
+                            )
+                        }
 
-                AnimatedContent(
-                    targetState = Pair(state.selectedTabIndex, state.loading),
-                    label = "TabContentTransition",
-                ) { (selectedTab, loading) ->
-                    LoadingIndicator(enabled = loading)
-                    if (!loading) {
-                        when (selectedTab) {
-                            0, 1 -> {
-                                ShowSeason(state) { name, id ->
-                                    vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                                    onStockClick(name)
-                                    vm.saveStockId(id)
+                        val tabs = listOf("New Season", "Preview Season")
+
+                        TabRow(selectedTabIndex = state.selectedTabIndex) {
+                            tabs.forEachIndexed { index, title ->
+                                Tab(
+                                    selected = state.selectedTabIndex == index,
+                                    onClick = { vm.setSelectedTabIndex(index) },
+                                    text = { Text(text = title) }
+                                )
+                            }
+                        }
+
+                        if (state.lastUpdate.isNotEmpty()) {
+                            Text(
+                                text = "Última actualización: ${state.lastUpdate}",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+
+                        AnimatedContent(
+                            targetState = Pair(state.selectedTabIndex, state.loading),
+                            label = "TabContentTransition",
+                        ) { (selectedTab, loading) ->
+                            LoadingIndicator(enabled = loading)
+                            if (!loading) {
+                                when (selectedTab) {
+                                    0, 1 -> {
+                                        ShowSeason(state) { name, id ->
+                                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                                            onStockClick(name)
+                                            vm.saveStockId(id)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+
+                is StockViewModel.UiEvent.CheckUser -> {
+                    if (state.user.isIncomplete() && state.loadingUser)
+                        ShowOverlay(updatingData = state.updatingDataUser) { onClick ->
+                            scope.launch {
+                                completeDataUser = onClick
+                                vm.getLastUserId()
+                            }
+                        }
+                }
+
+                is StockViewModel.UiEvent.LoadingUser -> {
+                    LoadingIndicator(!state.loadingUser)
+                }
+
             }
         }
-        ShowOverlay(showOverlay) { completeDataUser = true }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompleteDataUserBottomSheet(
+    lastId: String,
     completeDataUser: Boolean,
     userEmail: String,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    onDataUpdated: (Users) -> Unit
 ) {
     if (completeDataUser) {
         val sheetState = rememberModalBottomSheetState(
@@ -187,8 +225,10 @@ fun CompleteDataUserBottomSheet(
             containerColor = AtypicalTheme.colorScheme.surfaceVariant,
             sheetState = sheetState,
             onDismissRequest = {
-                scope.launch { sheetState.hide() }
-                onDismissRequest()
+                scope.launch {
+                    sheetState.hide()
+                    onDismissRequest()
+                }
             },
         ) {
             Column(
@@ -198,6 +238,22 @@ fun CompleteDataUserBottomSheet(
                     text = "Completar datos de usuario:",
                     style = MaterialTheme.typography.titleMedium,
                 )
+                Spacer(Modifier.size(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.Start
+                ) {
+                    Text(
+                        text = "Id usuario:",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        lastId,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
                 DataUser(
                     paddingValues = PaddingValues(horizontal = 8.dp),
                     name = name,
@@ -210,9 +266,19 @@ fun CompleteDataUserBottomSheet(
                     onRolChange = { rol = it },
                 )
                 Button(
+                    enabled = name.isNotBlank() && lastName.isNotBlank(),
                     onClick = {
-/*                        scope.launch { sheetState.hide() }
-                        onDismissRequest()*/
+                        scope.launch {
+                            sheetState.hide()
+                            onDataUpdated(
+                                Users(
+                                    userId = lastId,
+                                    name = name,
+                                    lastName = lastName,
+                                    email = email,
+                                    rol = rol.ifEmpty { "vendedor" })
+                            )
+                        }
                     },
                 ) {
                     Text("Actualizar información")

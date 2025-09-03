@@ -24,16 +24,41 @@ class UsersService @Inject constructor(private val db: FirebaseFirestore) {
             .get()
             .await()
 
-        if (snapshot != null && snapshot.isEmpty)
+        if (snapshot != null && snapshot.isEmpty) {
             Log.w("UsersService", "Snapshot vacío: no se encontró usuario con email $userEmail")
+            emit(RemoteResultUser())
+        }
 
         val user = snapshot.documents.firstNotNullOfOrNull { it.toObject(OBJECT_USER) }
 
         if (user != null) {
             Log.i("UsersService", "Usuario encontrado: $user")
             emit(user)
-        } else {
-            throw Exception("Usuario no encontrado")
+        }
+    }
+
+    fun getLastUserID(): Flow<String> = flow {
+        val snapshot = db
+            .collection(COLLECTION_USERS)
+            .orderBy("ID")
+            .limitToLast(1)
+            .get()
+            .await()
+        val lastUserId = snapshot.documents.firstNotNullOfOrNull { it.getString("ID") }
+        Log.i("UsersService", "Last UserId: $lastUserId")
+        emit(lastUserId ?: "")
+    }
+
+    suspend fun saveUser(user: RemoteResultUser): Boolean {
+        try {
+            db.collection(COLLECTION_USERS)
+                .document(user.userId)
+                .set(user)
+                .await()
+            return true
+        } catch (e: Exception) {
+            Log.e("UsersService", "Error saving user: $user", e)
+            return false
         }
     }
 }
