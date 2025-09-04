@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.navigation
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +56,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavStock> { backStackEntry ->
+            Log.i("Navigation", "Enter to Stock")
             userEmail = backStackEntry.toRoute<NavStock>().emailUser
             HandleBackPress(navController, activity)
             StockScreen(
@@ -116,7 +118,9 @@ fun Navigation(activity: Activity, modifier: Modifier) {
         }
 
         composable<NavLogin> {
+            Log.i("Navigation", "Enter to Login")
             LoginFlow { onResult ->
+                Log.i("Navigation", "OnResult: $onResult")
                 navController.navigate(onResult) {
                     popUpTo(NavLogin) { inclusive = true }
                 }

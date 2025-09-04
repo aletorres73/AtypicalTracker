@@ -17,7 +17,7 @@ class OrdersUseCase @Inject constructor(
 
     suspend fun sendOrder(order: OrderModel) = repository.setNewOrder(order.toOrderRemoteResult())
 
-    suspend fun getOrders(orderStatus: OrderStatus) =
-        repository.getOrders(orderStatus.state, orderStatus.value)
+    suspend fun getOrders(orderStatus: OrderStatus, userId: String) =
+        repository.getOrders(orderStatus.state, orderStatus.value, userId)
 }
 

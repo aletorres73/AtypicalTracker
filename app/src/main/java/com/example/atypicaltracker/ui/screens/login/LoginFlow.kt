@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.screens.login
 
+import android.util.Log
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -30,12 +31,15 @@ fun LoginFlow(navigate: (NavStock) -> Unit) {
     LaunchedEffect(event) {
         when (event) {
             LoginViewModel.UiEvent.CheckUserLogged -> {
+                Log.i("LoginFlow", "CheckUserLogged")
                 if (state.isLogged && !state.loading) {
+                    Log.i("LoginFlow", "UserLogged")
                     navigate(NavStock(state.email))
                 }
             }
 
             LoginViewModel.UiEvent.UserNotLogged -> {
+                Log.i("LoginFlow", "UserNotLogged")
                 scope.launch {
                     snackBarHostState.showSnackbar(
                         message = "Usuario o contraseña incorrecta",
@@ -46,6 +50,7 @@ fun LoginFlow(navigate: (NavStock) -> Unit) {
             }
 
             LoginViewModel.UiEvent.Login -> {
+                Log.i("LoginFlow", "Login")
                 showLogin = true
             }
 

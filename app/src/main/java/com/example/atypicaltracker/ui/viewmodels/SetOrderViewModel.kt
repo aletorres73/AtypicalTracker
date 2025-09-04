@@ -72,8 +72,10 @@ class SetOrderViewModel @Inject constructor(
     private fun getUser() {
         viewModelScope.launch {
             userRepository.user.collect { user ->
-                _state.update {
-                    it.copy(newOrder = it.newOrder.copy(userId = user.userId))
+                if (user != null) {
+                    _state.update {
+                        it.copy(newOrder = it.newOrder.copy(userId = user.userId))
+                    }
                 }
             }
         }

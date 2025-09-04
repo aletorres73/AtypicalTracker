@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.viewmodels
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,22 +43,20 @@ class LoginViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            state = UiState(loading = true)
-            state = if (getCurrentUser()) {
+            state = state.copy(loading = true)
+            if (getCurrentUser()) {
+                Log.i("LoginViewModel", "GetCurrentuser logged")
                 val email = authRepository.getUserEmail() ?: ""
-                userRepository.getUserByEmail(email)
-                eventUpdate(UiEvent.CheckUserLogged)
-                UiState(
+                state = state.copy(
                     loading = false,
                     isLogged = true,
                     email = email
                 )
+                userRepository.getUserByEmail(email)
+                eventUpdate(UiEvent.CheckUserLogged)
             } else {
+                Log.i("LoginViewModel", "GetCurrentuser not logged")
                 eventUpdate(UiEvent.Login)
-                UiState(
-                    loading = false,
-                    isLogged = false
-                )
             }
         }
     }

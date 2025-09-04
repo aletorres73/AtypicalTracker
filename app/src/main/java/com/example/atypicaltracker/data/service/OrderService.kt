@@ -111,9 +111,11 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
         }
     }
 
-    suspend fun getOrders(field: String, value: Boolean): List<OrderRemoteResult> {
+    suspend fun getOrders(field: String, value: Boolean, userId: String): List<OrderRemoteResult> {
         return try {
+            Log.i("OrderService", "Field: $field, value: $value, userId: $userId")
             val querySnapshot = db.collection(COLLECTION_ORDERS)
+                .whereEqualTo("ID USUARIO", userId)
                 .whereEqualTo(field, value)
                 .get()
                 .await()

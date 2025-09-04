@@ -41,8 +41,8 @@ class OrderRepository @Inject constructor(private val service: OrderService) {
         return service.getLastIdOrder()
     }
 
-    suspend fun getOrders(field: String, value: Boolean): List<OrderModel> {
-        return service.getOrders(field, value).map { it.toOrderModel() }
+    suspend fun getOrders(field: String, value: Boolean, userId: String): List<OrderModel> {
+        return service.getOrders(field, value, userId).map { it.toOrderModel() }
     }
 
 }

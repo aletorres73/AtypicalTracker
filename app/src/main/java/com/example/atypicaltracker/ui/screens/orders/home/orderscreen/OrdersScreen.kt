@@ -96,15 +96,20 @@ fun OrdersScreen(
                     )
                 }
             }
-            Box(contentAlignment = Alignment.Center) {
-                LoadingIndicator(state.isLoading)
-                LazyColumn(
-                    modifier = Modifier.padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(state.orderList, key = { it.id }) {
-                        OrderCard(order = it) {
-                            //Todo abrir detalle de orden
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (state.isLoading) {
+                    LoadingIndicator(true, modifier = Modifier.align(Alignment.Center))
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(state.orderList, key = { it.id }) {
+                            OrderCard(order = it) {
+                                // abrir detalle
+                            }
                         }
                     }
                 }

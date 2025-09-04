@@ -19,6 +19,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -60,13 +62,15 @@ class StockViewModel @Inject constructor(
     )
 
     init {
-        viewModelScope.launch {
-            userRepository.user.collect { state = state.copy(user = it) }
-            if (state.user.isIncomplete())
-                _event.update { UiEvent.Init }
-            else
-                _event.update { UiEvent.Stock("Stock") }
-        }
+        userRepository.user
+            .onEach { user ->
+                state = state.copy(user = user ?: Users())
+                if (state.user.isIncomplete())
+                    _event.update { UiEvent.Init }
+                else
+                    _event.update { UiEvent.Stock("Stock") }
+            }
+            .launchIn(viewModelScope)
     }
 
 
@@ -167,8 +171,11 @@ class StockViewModel @Inject constructor(
     }
 
     suspend fun getLastUserId() {
-        userRepository.getLastUserID().collect { lastId ->
-            state = state.copy(lastId = lastId.nextId())
+        userRepository.getLastUserID()
+        userRepository.lastUserID.collect { lastId ->
+            if (lastId != null) {
+                state = state.copy(lastId = lastId.nextId())
+            }
         }
     }
 
@@ -192,11 +199,16 @@ class StockViewModel @Inject constructor(
             _event.update { UiEvent.LoadingUser("Cargando datos de usuario") }
             state = state.copy(loadingUser = true)
             userRepository.user.collect { user ->
+                if (user == null) {
+                    userRepository.getUserByEmail(email)
+                } else
                 state = state.copy(user = user, loading = false)
-                if (!user.isIncomplete()) {
-                    _event.update { UiEvent.Stock("Stock") }
-                } else {
-                    _event.update { UiEvent.CheckUser("Completar datos de usuario") }
+                if (user != null) {
+                    if (!user.isIncomplete()) {
+                        _event.update { UiEvent.Stock("Stock") }
+                    } else {
+                        _event.update { UiEvent.CheckUser("Completar datos de usuario") }
+                    }
                 }
             }
         }

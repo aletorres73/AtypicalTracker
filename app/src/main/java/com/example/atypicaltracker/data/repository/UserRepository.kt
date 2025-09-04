@@ -4,30 +4,35 @@ import com.example.atypicaltracker.data.service.UsersService
 import com.example.atypicaltracker.domain.entities.toDomain
 import com.example.atypicaltracker.domain.entities.toRemoteDomain
 import com.example.atypicaltracker.domain.model.local.Users
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class UserRepository @Inject constructor(private val service: UsersService) {
+class UserRepository @Inject constructor(
+    private val service: UsersService
+) {
+    private val _user = MutableStateFlow<Users?>(null)
+    val user: StateFlow<Users?> = _user.asStateFlow()
 
-    var user: Flow<Users> = flowOf(Users())
+    private val _lastUserID = MutableStateFlow<String?>(null)
+    val lastUserID: StateFlow<String?> = _lastUserID.asStateFlow()
 
-    private var lastUserID: Flow<String> = flowOf(String())
-
-    fun getUserByEmail(userEmail: String): Flow<Users> {
-        user = service.getUserByEmail(userEmail).toDomain()
-        return user
+    suspend fun getUserByEmail(userEmail: String) {
+        service
+            .getUserByEmail(userEmail)
+            .toDomain()
+            .collect { _user.value = it }
     }
 
-    fun getLastUserID(): Flow<String> {
-        lastUserID = service.getLastUserID()
-        return lastUserID
+    suspend fun getLastUserID() {
+        service.getLastUserID().collect { _lastUserID.value = it }
     }
 
     suspend fun saveUser(data: Users): Boolean {
-        user = flowOf(data)
+        _user.value = data
         return service.saveUser(data.toRemoteDomain())
     }
 }
