@@ -126,7 +126,11 @@ class SetOrderViewModel @Inject constructor(
     private fun saveComments(comment: String) {
         val trimmed = comment.trim()
         if (trimmed.isNotEmpty()) {
-            val updated = _state.value.newOrder.comments.toMutableList().apply { add(trimmed) }
+            val updated = _state.value.newOrder.comments.toMutableList().apply {
+                add(
+                    trimmed to _state.value.newOrder.date
+                )
+            }
             _state.update {
                 it.copy(newOrder = it.newOrder.copy(comments = updated))
             }
