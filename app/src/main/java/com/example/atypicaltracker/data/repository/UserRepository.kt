@@ -35,4 +35,8 @@ class UserRepository @Inject constructor(
         _user.value = data
         return service.saveUser(data.toRemoteDomain())
     }
+
+    fun clearUser() {
+        _user.value = null
+    }
 }

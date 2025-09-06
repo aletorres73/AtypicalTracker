@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StockScreen(
     onStockClick: (String) -> Unit,
-    onPdfGeneratorClick: (Boolean) -> Unit,
+//    onPdfGeneratorClick: (Boolean) -> Unit,
     onLogOutConfirm: () -> Unit,
     email: String,
     blockBottomBarNavigation: (Boolean) -> Unit,
@@ -99,7 +99,7 @@ fun StockScreen(
                     onSaveSearchBarVisibility = { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) },
                     onCleanQuerySearchBar = { vm.onCleanQuery() },
                     onPdfGeneratorClick = {
-                        onPdfGeneratorClick(vm.state.selectedTabIndex == 0)
+//                        onPdfGeneratorClick(vm.state.selectedTabIndex == 0)
                     }
                 )
             },

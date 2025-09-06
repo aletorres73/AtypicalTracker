@@ -8,7 +8,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -105,18 +104,21 @@ fun StockTopBar(
                                 )
                             },
                             text = { Text("Cerrar Sesión") },
-                            onClick = { onShowDialog(true) }
+                            onClick = {
+                                onShowDialog(true)
+                                menuExpanded = false
+                            }
                         )
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Default.InsertDriveFile,
-                                    contentDescription = null
-                                )
-                            },
-                            text = { Text("Generar PDF") },
-                            onClick = { onPdfGeneratorClick() }
-                        )
+//                        DropdownMenuItem(
+//                            leadingIcon = {
+//                                Icon(
+//                                    imageVector = Icons.AutoMirrored.Default.InsertDriveFile,
+//                                    contentDescription = null
+//                                )
+//                            },
+//                            text = { Text("Generar PDF") },
+//                            onClick = { onPdfGeneratorClick() }
+//                        )
                     }
                 }
             )

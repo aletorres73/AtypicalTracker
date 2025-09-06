@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.data.repository
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -29,8 +30,16 @@ class AuthenticationRepository @Inject constructor(private val auth: Authenticat
 
     suspend fun logUser(email: String, password: String) = auth.logUser(email, password)
 
-    fun signOutUser() {
-        if (auth.signOutUser()) user = DataUser(isLogged = false)
+    fun signOutUser(): Boolean {
+        return if (auth.signOutUser()) {
+            user = DataUser(isLogged = false)
+            Log.i("AuthenticationRepository", "signOutUser: ${user.isLogged}")
+            true
+        } else {
+            Log.i("AuthenticationRepository", "Error on signOutUser: ${user.isLogged}")
+            false
+        }
+
     }
 
 }

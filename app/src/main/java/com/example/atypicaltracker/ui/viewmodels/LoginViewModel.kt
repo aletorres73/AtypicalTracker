@@ -77,6 +77,7 @@ class LoginViewModel @Inject constructor(
             state = UiState(loading = true)
             state = if (authRepository.logUser(email, password)
             ) {
+                userRepository.getUserByEmail(email)
                 eventUpdate(UiEvent.CheckUserLogged)
                 UiState(
                     loading = false,

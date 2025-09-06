@@ -166,7 +166,8 @@ class StockViewModel @Inject constructor(
 
     fun signOut() {
         viewModelScope.launch {
-            authRepository.signOutUser()
+            if (authRepository.signOutUser())
+                userRepository.clearUser()
         }
     }
 
@@ -202,7 +203,7 @@ class StockViewModel @Inject constructor(
                 if (user == null) {
                     userRepository.getUserByEmail(email)
                 } else
-                state = state.copy(user = user, loading = false)
+                    state = state.copy(user = user, loading = false)
                 if (user != null) {
                     if (!user.isIncomplete()) {
                         _event.update { UiEvent.Stock("Stock") }

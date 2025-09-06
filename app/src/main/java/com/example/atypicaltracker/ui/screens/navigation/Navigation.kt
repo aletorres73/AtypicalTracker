@@ -23,7 +23,6 @@ import com.example.atypicaltracker.ui.screens.orders.home.setorderscreen.SetOrde
 import com.example.atypicaltracker.ui.screens.splash.SplashScreen
 import com.example.atypicaltracker.ui.screens.stock.detail.StockDetailScreen
 import com.example.atypicaltracker.ui.screens.stock.home.StockScreen
-import com.example.atypicaltracker.ui.screens.stock.preview.PdfScreen
 import com.example.atypicaltracker.ui.screens.user.UserScreen
 import kotlinx.coroutines.delay
 
@@ -62,10 +61,10 @@ fun Navigation(activity: Activity, modifier: Modifier) {
             StockScreen(
                 onStockClick = { name -> navController.navigate(NavStockDetail(name)) },
                 onLogOutConfirm = { navController.navigate((NavLogin)) },
-                onPdfGeneratorClick = { seasonSelected ->
-                    isOnSeason = seasonSelected
-                    navController.navigate(PdfPreview)
-                },
+                /*                onPdfGeneratorClick = { seasonSelected ->
+                                    isOnSeason = seasonSelected
+                                    navController.navigate(PdfPreview)
+                                },*/
                 email = userEmail,
                 blockBottomBarNavigation = { isShowingOverlay = it },
                 onNavigation = { route ->
@@ -126,11 +125,13 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                 }
             }
 
-            composable<PdfPreview> {
-                PdfScreen(isOnSeason) {
-                    navController.popBackStack()
-                }
-            }
+            /*
+                        composable<PdfPreview> {
+                            PdfScreen(isOnSeason) {
+                                navController.popBackStack()
+                            }
+                        }
+            */
 
         }
 
