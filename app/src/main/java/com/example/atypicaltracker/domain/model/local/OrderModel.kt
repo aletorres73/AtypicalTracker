@@ -7,7 +7,7 @@ data class OrderModel(
     val clientId: String,
     val clientName: String,
     val userId: String,
-    val comments: List<Pair<String, String>>, // comentario y fecha
+    val comments: List<CommentModel>, // comentario y fecha
     val deliveryTime: String,
     val date: String,
     val orderDetail: MutableList<OrderDetailModel>,
@@ -29,7 +29,7 @@ data class OrderRemoteResult(
     var clientName: String = "",
     @get:PropertyName("COMENTARIOS")
     @set:PropertyName("COMENTARIOS")
-    var comments: List<Pair<String, String>> = listOf(),
+    var comments: List<CommentModel> = listOf(),
     @get:PropertyName("PLAZO DE ENTREGA")
     @set:PropertyName("PLAZO DE ENTREGA")
     var deliveryTime: String = "",
@@ -55,6 +55,12 @@ data class OrderRemoteResult(
     @set:PropertyName("ID USUARIO")
     var userId: String = ""
 )
+
+data class CommentModel(
+    var text: String = "",
+    var date: String = ""
+)
+
 
 fun OrderModel.toOrderRemoteResult() = OrderRemoteResult(
     id = id,

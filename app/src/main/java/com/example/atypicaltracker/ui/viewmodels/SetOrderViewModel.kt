@@ -3,6 +3,7 @@ package com.example.atypicaltracker.ui.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.UserRepository
+import com.example.atypicaltracker.domain.model.local.CommentModel
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.domain.model.local.StockDetail
@@ -127,9 +128,7 @@ class SetOrderViewModel @Inject constructor(
         val trimmed = comment.trim()
         if (trimmed.isNotEmpty()) {
             val updated = _state.value.newOrder.comments.toMutableList().apply {
-                add(
-                    trimmed to _state.value.newOrder.date
-                )
+                add(CommentModel(trimmed, _state.value.newOrder.date))
             }
             _state.update {
                 it.copy(newOrder = it.newOrder.copy(comments = updated))

@@ -21,7 +21,7 @@ class AuthenticationService @Inject constructor(private val auth: FirebaseAuth) 
     suspend fun logUser(email: String, password: String): Boolean {
         return try {
             val task = auth.signInWithEmailAndPassword(email, password).await()
-            Log.i("AuthenticationService", "logUser() ->: ${task.user} ")
+            Log.i("AuthenticationService", "logUser() ->: ${task.user?.email} ")
             task.user != null
         } catch (e: Exception) {
             Log.e("AuthenticationService", "logUser: $e")
@@ -32,6 +32,7 @@ class AuthenticationService @Inject constructor(private val auth: FirebaseAuth) 
     fun signOutUser(): Boolean {
         return try {
             auth.signOut()
+            Log.i("AuthenticationService", "userSessionOut() ->: ${auth.currentUser?.email}  ")
             true
         } catch (e: Exception) {
             Log.e("AuthenticationService", "userSessionOut(): $e")

@@ -55,6 +55,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.entities.OrderStatus
+import com.example.atypicaltracker.domain.model.local.CommentModel
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
@@ -106,7 +107,11 @@ fun OrdersScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            val tabs = listOf("Pendientes", "En proceso", "Finalizados")
+            val tabs = listOf(
+                OrderStatus.Pending.state,
+                OrderStatus.InProgress.state,
+                OrderStatus.Completed.state
+            )
             TabRow(selectedTabIndex = selectedTabIndex) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
@@ -155,7 +160,7 @@ fun OrderDetailPreview() {
         clientId = "C01",
         clientName = "Cliente prueba",
         userId = "U01",
-        comments = listOf("comentario de prueba" to "05/09/2025"),
+        comments = listOf(CommentModel("Comentario prueba", "05/09/2025")),
         deliveryTime = "10/10/1992",
         date = "05/09/2025",
         orderDetail = (1..5).map {
@@ -218,9 +223,9 @@ fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusChip("Pendiente", order.isPending)
-                StatusChip("En progreso", order.inProgress)
-                StatusChip("Finalizado", order.isFinished)
+                StatusChip(OrderStatus.Pending.state, order.isPending)
+                StatusChip(OrderStatus.InProgress.state, order.inProgress)
+                StatusChip(OrderStatus.Completed.state, order.isFinished)
             }
 
             HorizontalDivider(color = Color.Black)
@@ -277,8 +282,8 @@ fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("• ${comment.first}", style = MaterialTheme.typography.bodyMedium)
-                        Text(" - ${comment.second}", style = MaterialTheme.typography.bodySmall)
+                        Text("• ${comment.text}", style = MaterialTheme.typography.bodyMedium)
+                        Text(" - ${comment.date}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -302,7 +307,7 @@ fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
                         val formatDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                             .format(Date())
                         if (newComment.isNotBlank()) {
-                            comments.add(newComment to formatDate)
+                            comments.add(CommentModel(newComment, formatDate))
                             newComment = ""
                         }
                     }
