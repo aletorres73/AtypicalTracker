@@ -27,12 +27,30 @@ class OrdersViewModel @Inject constructor(
     data class UiState(
         val isLoading: Boolean = false,
         val orderList: List<OrderModel> = emptyList(),
+        val orderDetailSelected: OrderModel = OrderModel(
+            id = 0,
+            clientId = "",
+            clientName = "",
+            userId = "",
+            comments = emptyList(),
+            deliveryTime = "",
+            date = "",
+            orderDetail = mutableListOf(),
+            isComplete = false,
+            inProgress = false,
+            isFinished = false,
+            isPending = false,
+        ),
         val errorMessage: String? = null,
         val userId: String = ""
     )
 
     init {
         getOrders(orderStatus = OrderStatus.Pending)
+    }
+
+    fun showOrderSelected(order: OrderModel) {
+        _state.update { it.copy(orderDetailSelected = order) }
     }
 
     fun getOrders(orderStatus: OrderStatus) {

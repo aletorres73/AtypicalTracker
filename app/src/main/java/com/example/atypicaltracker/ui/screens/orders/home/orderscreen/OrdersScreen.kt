@@ -74,10 +74,16 @@ fun OrdersScreen(
     onSetNewOrderClick: () -> Unit = {},
 ) {
     val state by vm.state.collectAsState()
+    var showOrderDetailBottomSheet by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
+    if (showOrderDetailBottomSheet) {
+        OrderDetailBottomSheet(state.orderDetailSelected) {
+            showOrderDetailBottomSheet = false
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -130,7 +136,8 @@ fun OrdersScreen(
                     ) {
                         items(state.orderList, key = { it.id }) {
                             OrderCard(order = it) {
-                                // abrir detalle
+                                vm.showOrderSelected(it)
+                                showOrderDetailBottomSheet = true
                             }
                         }
                     }
@@ -169,7 +176,7 @@ fun OrderDetailPreview() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderDetailBottomSheet(order: OrderModel) {
+fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
@@ -181,6 +188,7 @@ fun OrderDetailBottomSheet(order: OrderModel) {
         modifier = Modifier.fillMaxWidth(),
         onDismissRequest = {
             scope.launch { sheetState.hide() }
+            onDismiss()
         },
         sheetState = sheetState,
         containerColor = AtypicalTheme.colorScheme.surfaceVariant
