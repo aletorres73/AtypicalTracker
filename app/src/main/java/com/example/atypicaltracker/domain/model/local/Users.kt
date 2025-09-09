@@ -8,11 +8,3 @@ data class Users(
     val rol: String = "" // user, admin, dev
 )
 
-fun Users.isIncomplete(): Boolean {
-    return userId.isEmpty() || name.isEmpty() || lastName.isEmpty() || email.isEmpty() || rol.isEmpty()
-}
-
-fun String.nextId(): String {
-    val currentId = this.split("U").last().toIntOrNull() ?: 0
-    return "U${(currentId + 1)}"
-}

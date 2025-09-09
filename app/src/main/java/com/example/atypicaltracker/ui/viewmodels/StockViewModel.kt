@@ -12,8 +12,8 @@ import com.example.atypicaltracker.data.repository.StockRepository
 import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.domain.model.local.Users
-import com.example.atypicaltracker.domain.model.local.isIncomplete
-import com.example.atypicaltracker.domain.model.local.nextId
+import com.example.atypicaltracker.domain.model.mappers.usersmappers.isIncomplete
+import com.example.atypicaltracker.domain.model.mappers.usersmappers.nextId
 import com.example.atypicaltracker.ui.viewmodels.SetOrderViewModel.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,7 +72,6 @@ class StockViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
     }
-
 
     fun setSelectedTabIndex(index: Int) {
         if (index == 0)

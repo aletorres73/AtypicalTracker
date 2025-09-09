@@ -5,9 +5,9 @@ import com.example.atypicaltracker.data.service.HTMLPreviewService
 import com.example.atypicaltracker.data.service.PdfApiService
 import com.example.atypicaltracker.data.service.StockService
 import com.example.atypicaltracker.domain.entities.ItemPdf
+import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockDetailModel
+import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockModel
 import com.example.atypicaltracker.domain.model.remote.HTMLApiModel
-import com.example.atypicaltracker.domain.model.remote.toStockDetailModel
-import com.example.atypicaltracker.domain.model.remote.toStockModel
 import kotlinx.coroutines.flow.Flow
 import okhttp3.ResponseBody
 import retrofit2.Response

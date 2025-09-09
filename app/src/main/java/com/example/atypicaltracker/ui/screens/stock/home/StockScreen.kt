@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.atypicaltracker.domain.model.local.isIncomplete
+import com.example.atypicaltracker.domain.model.mappers.usersmappers.isIncomplete
 import com.example.atypicaltracker.ui.common.AlertDialogCommon
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar

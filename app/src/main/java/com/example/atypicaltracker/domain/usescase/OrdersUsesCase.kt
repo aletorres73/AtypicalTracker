@@ -3,7 +3,7 @@ package com.example.atypicaltracker.domain.usescase
 import com.example.atypicaltracker.data.repository.OrderRepository
 import com.example.atypicaltracker.domain.entities.OrderStatus
 import com.example.atypicaltracker.domain.model.local.OrderModel
-import com.example.atypicaltracker.domain.model.local.toOrderRemoteResult
+import com.example.atypicaltracker.domain.model.mappers.ordermappers.toOrderRemoteResult
 import javax.inject.Inject
 
 class OrdersUseCase @Inject constructor(

@@ -4,8 +4,8 @@ import android.util.Log
 import com.example.atypicaltracker.data.service.StockService.Companion.COLLECTION_STOCK_DETAIL
 import com.example.atypicaltracker.data.service.StockService.Companion.FIELD_STOCK_NAME
 import com.example.atypicaltracker.data.service.StockService.Companion.OBJECT_STOCK_DETAIL
-import com.example.atypicaltracker.domain.model.local.OrderDetailRemoteResult
-import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
+import com.example.atypicaltracker.domain.model.remote.OrderDetailRemoteResult
+import com.example.atypicaltracker.domain.model.remote.OrderRemoteResult
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStock
 import com.example.atypicaltracker.domain.model.remote.RemoteResultStockDetail
 import com.google.firebase.firestore.FirebaseFirestore

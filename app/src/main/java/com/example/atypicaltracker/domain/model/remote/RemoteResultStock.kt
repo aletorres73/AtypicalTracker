@@ -1,7 +1,6 @@
 package com.example.atypicaltracker.domain.model.remote
 
 import androidx.annotation.Keep
-import com.example.atypicaltracker.domain.model.local.StockModel
 import com.google.firebase.firestore.PropertyName
 
 @Keep
@@ -34,15 +33,4 @@ data class RemoteResultStock(
     @set:PropertyName("PRINCIPAL")
     var first: Boolean = false
 
-)
-
-fun RemoteResultStock.toStockModel() = StockModel(
-    id = id,
-    stockId = stockId,
-    name = name,
-    image = image,
-    module = module,
-    price = price,
-    onSeason = onSeason,
-    comments = comments
 )

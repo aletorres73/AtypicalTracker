@@ -3,12 +3,12 @@ package com.example.atypicaltracker.data.repository
 import android.util.Log
 import com.example.atypicaltracker.data.service.OrderService
 import com.example.atypicaltracker.domain.model.local.OrderModel
-import com.example.atypicaltracker.domain.model.local.OrderRemoteResult
 import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.example.atypicaltracker.domain.model.local.StockModel
-import com.example.atypicaltracker.domain.model.local.toOrderModel
-import com.example.atypicaltracker.domain.model.remote.toStockDetailModel
-import com.example.atypicaltracker.domain.model.remote.toStockModel
+import com.example.atypicaltracker.domain.model.mappers.ordermappers.toOrderModel
+import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockDetailModel
+import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockModel
+import com.example.atypicaltracker.domain.model.remote.OrderRemoteResult
 import javax.inject.Inject
 import javax.inject.Singleton
 
