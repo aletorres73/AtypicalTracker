@@ -48,7 +48,7 @@ fun NavigationBottomBar(
             NavigationIcons(
                 icon = Icons.Default.Person,
                 description = "Clientes",
-                onClickNavigationIcon = {})
+                onClickNavigationIcon = { onNavigationRoute(NavClients) })
             NavigationIcons(
                 icon = Icons.Default.Info,
                 description = "Perfil",

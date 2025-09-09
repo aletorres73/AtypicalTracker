@@ -24,5 +24,8 @@ data class NavStockDetail(val stockName: String = "")
 object NavLogin
 
 @Serializable
+object NavClients
+
+@Serializable
 object PdfPreview
 

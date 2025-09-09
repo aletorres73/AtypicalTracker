@@ -1,0 +1,64 @@
+package com.example.atypicaltracker.ui.viewmodels
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.atypicaltracker.data.repository.ClientRepository
+import com.example.atypicaltracker.data.repository.UserRepository
+import com.example.atypicaltracker.domain.model.local.ClientModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ClientsViewModel @Inject constructor(
+    private val clientRepository: ClientRepository,
+    private val userRepository: UserRepository
+) : ViewModel() {
+
+    data class UiState(
+        val clients: List<ClientModel> = emptyList(),
+        val isLoading: Boolean = false,
+        val error: String? = null,
+        val userId: String? = null
+    )
+
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            userRepository.user.collect { user ->
+                if (user != null) {
+                    _state.update { it.copy(userId = user.userId) }
+                    val clients = clientRepository.getClients(user.userId)
+                    if (clients.isNotEmpty()) {
+                        _state.update {
+                            it.copy(
+                                clients = clients,
+                                isLoading = false,
+                                error = null
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                error = "No hay clientes disponibles"
+                            )
+                        }
+                    }
+                    Log.i("ClientsViewModel", "User: ${user.userId}")
+                } else {
+                    _state.update { it.copy(isLoading = false, error = "Usuario no encontrado") }
+                    Log.i("ClientsViewModel", "User: null")
+                }
+            }
+        }
+    }
+}
