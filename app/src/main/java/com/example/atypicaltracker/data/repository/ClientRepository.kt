@@ -17,4 +17,6 @@ class ClientRepository @Inject constructor(private val clientService: ClientServ
 
     suspend fun updateClient(userId: String, client: RemoteResultClientModel) =
         clientService.updateClient(userId, client)
+
+    suspend fun getLastClientID(userId: String) = clientService.getLastClientID(userId)
 }

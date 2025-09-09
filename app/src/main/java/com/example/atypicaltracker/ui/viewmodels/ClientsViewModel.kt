@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.ClientRepository
 import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.ClientModel
+import com.example.atypicaltracker.domain.model.mappers.clientmappers.nextClientId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,8 @@ class ClientsViewModel @Inject constructor(
         val clients: List<ClientModel> = emptyList(),
         val isLoading: Boolean = false,
         val error: String? = null,
-        val userId: String? = null
+        val userId: String? = null,
+        val lastClientID: String? = null
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -45,6 +47,7 @@ class ClientsViewModel @Inject constructor(
                                 error = null
                             )
                         }
+                        getLastId()
                     } else {
                         _state.update {
                             it.copy(
@@ -59,6 +62,22 @@ class ClientsViewModel @Inject constructor(
                     Log.i("ClientsViewModel", "User: null")
                 }
             }
+        }
+    }
+
+    private fun getLastId() {
+        viewModelScope.launch {
+            if (_state.value.userId != null) {
+                var result = clientRepository.getLastClientID(_state.value.userId!!)
+                if (result.isEmpty()) {
+                    _state.update { it.copy(lastClientID = "C1") }
+                } else {
+                    result = result.nextClientId()
+                    _state.update { it.copy(lastClientID = result) }
+                }
+                Log.i("ClientsViewModel", "Next Client ID: ${_state.value.lastClientID}")
+            } else
+                Log.w("ClientsViewModel", "Client ID is null")
         }
     }
 }

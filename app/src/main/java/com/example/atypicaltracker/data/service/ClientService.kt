@@ -10,11 +10,25 @@ class ClientService @Inject constructor(private val db: FirebaseFirestore) {
     companion object {
         const val COLLECTION_CLIENTS = "clients"
         const val COLLECTION_USERS = "Usuarios"
+        const val FIELD_ID = "CLIENTE_ID"
+
         val OBJECT_CLIENT = RemoteResultClientModel::class.java
     }
 
     private fun clientsCollection(userId: String) =
-        db.collection(COLLECTION_CLIENTS).document(userId).collection(COLLECTION_CLIENTS)
+        db.collection(COLLECTION_USERS).document(userId).collection(COLLECTION_CLIENTS)
+
+    suspend fun getLastClientID(userId: String): String {
+        val snapshot = clientsCollection(userId)
+            .orderBy(FIELD_ID)
+            .limitToLast(1)
+            .get()
+            .await()
+        val lastUserId = snapshot.documents.firstNotNullOfOrNull { it.getString(FIELD_ID) }
+        Log.i("ClientService", "Last Client Id: $lastUserId")
+        return lastUserId ?: ""
+    }
+
 
 
     // ✅ Crear cliente
