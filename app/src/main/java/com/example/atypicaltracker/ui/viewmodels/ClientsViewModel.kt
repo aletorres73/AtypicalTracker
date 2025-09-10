@@ -38,29 +38,33 @@ class ClientsViewModel @Inject constructor(
             userRepository.user.collect { user ->
                 if (user != null) {
                     _state.update { it.copy(userId = user.userId) }
-                    val clients = clientRepository.getClients(user.userId)
-                    if (clients.isNotEmpty()) {
-                        _state.update {
-                            it.copy(
-                                clients = clients,
-                                isLoading = false,
-                                error = null
-                            )
-                        }
-                        getLastId()
-                    } else {
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = "No hay clientes disponibles"
-                            )
-                        }
-                    }
+                    getDataClients(user.userId)
                     Log.i("ClientsViewModel", "User: ${user.userId}")
                 } else {
                     _state.update { it.copy(isLoading = false, error = "Usuario no encontrado") }
                     Log.i("ClientsViewModel", "User: null")
                 }
+            }
+        }
+    }
+
+    private suspend fun getDataClients(userId: String) {
+        val clients = clientRepository.getClients(userId)
+        if (clients.isNotEmpty()) {
+            _state.update {
+                it.copy(
+                    clients = clients,
+                    isLoading = false,
+                    error = null
+                )
+            }
+            getLastId()
+        } else {
+            _state.update {
+                it.copy(
+                    isLoading = false,
+                    error = "No hay clientes disponibles"
+                )
             }
         }
     }
@@ -78,6 +82,32 @@ class ClientsViewModel @Inject constructor(
                 Log.i("ClientsViewModel", "Next Client ID: ${_state.value.lastClientID}")
             } else
                 Log.w("ClientsViewModel", "Client ID is null")
+        }
+    }
+
+    fun addClient(clientName: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            if (_state.value.userId != null && _state.value.lastClientID != null) {
+                val newClient = ClientModel(id = _state.value.lastClientID!!, name = clientName)
+                val result = clientRepository.addClient(_state.value.userId!!, newClient)
+                when (result) {
+                    true -> {
+                        _state.update { it.copy(error = null, isLoading = false) }
+                        getDataClients(_state.value.userId!!)
+                        getLastId()
+                    }
+
+                    false -> {
+                        _state.update {
+                            it.copy(
+                                error = "Error al agregar cliente",
+                                isLoading = false
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

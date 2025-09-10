@@ -61,6 +61,7 @@ fun ClientsScreen(
             onAddClient = {
                 Log.i("ClientsScreen", "Client name: $it")
                 addNewClient = false
+                vm.addClient(it)
             }
         )
     }
