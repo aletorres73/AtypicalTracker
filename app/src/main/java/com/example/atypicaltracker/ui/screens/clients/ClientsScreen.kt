@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,10 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.model.local.ClientModel
@@ -118,8 +123,8 @@ fun AddNewClientBottomSheet(onDismiss: () -> Unit, onAddClient: (String) -> Unit
     var clientName by remember { mutableStateOf(String()) }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
         modifier = Modifier.fillMaxWidth(),
+        onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = AtypicalTheme.colorScheme.surfaceVariant,
     ) {
@@ -152,11 +157,43 @@ fun AddNewClientBottomSheet(onDismiss: () -> Unit, onAddClient: (String) -> Unit
 @Composable
 fun ClientsList(clients: List<ClientModel>) {
     LazyColumn(
-        modifier = Modifier.fillMaxHeight(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(clients.size) {
-            Text(clients[it].name)
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    clients[it].name,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { /*TODO edit*/ }) {
+                    Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit")
+                }
+                IconButton(onClick = { /*TODO delete*/ }) {
+                    Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
+                }
+            }
+            HorizontalDivider()
         }
     }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun ClientListPreview() {
+    val clients = listOf(
+        ClientModel("1", "Cliente 1"),
+        ClientModel("2", "Cliente 2"),
+        ClientModel("3", "Cliente 3"),
+        ClientModel("4", "Cliente 4"),
+    )
+
+    ClientsList(clients)
+
 }
