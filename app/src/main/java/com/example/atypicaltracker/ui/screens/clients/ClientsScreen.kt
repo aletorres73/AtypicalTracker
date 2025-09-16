@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.atypicaltracker.domain.model.local.ClientModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.ClientsViewModel
@@ -46,18 +45,29 @@ fun ClientsScreen(
 
     when (bottomSheetState) {
         is ClientBottomSheetState.Add -> {
-            AddNewClientBottomSheet(
+            ClientFormBottomSheet(
+                state = bottomSheetState,
                 onDismiss = { bottomSheetState = ClientBottomSheetState.None },
-                onAddClient = {
+                onConfirm = {
                     Log.i("ClientsScreen", "Client name: $it")
                     bottomSheetState = ClientBottomSheetState.None
                     vm.addClient(it)
                 },
             )
         }
-        /*todo implementar resto de bottoms sheets clients*/
+        /*todo implementar funciones en vm de bottomsheet edit y delete*/
         is ClientBottomSheetState.Delete -> {}
-        is ClientBottomSheetState.Edit -> {}
+        is ClientBottomSheetState.Edit -> {
+            ClientFormBottomSheet(
+                state = bottomSheetState,
+                onDismiss = { bottomSheetState = ClientBottomSheetState.None },
+                onConfirm = {
+                    Log.i("ClientsScreen", "Client name edited: $it")
+                    bottomSheetState = ClientBottomSheetState.None
+                },
+            )
+        }
+
         ClientBottomSheetState.None -> Unit
     }
 
@@ -99,16 +109,14 @@ fun ClientsScreen(
                 }
 
                 state.clients.isNotEmpty() -> {
-                    ClientsList(state.clients)
+                    ClientsList(
+                        state.clients,
+                        onEdit = { client ->
+                            bottomSheetState = ClientBottomSheetState.Edit(client)
+                        }
+                    )
                 }
             }
         }
     }
-}
-
-sealed class ClientBottomSheetState {
-    data object None : ClientBottomSheetState()
-    data object Add : ClientBottomSheetState()
-    data class Edit(val client: ClientModel) : ClientBottomSheetState()
-    data class Delete(val client: ClientModel) : ClientBottomSheetState()
 }

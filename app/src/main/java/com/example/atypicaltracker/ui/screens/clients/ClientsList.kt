@@ -21,7 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.domain.model.local.ClientModel
 
 @Composable
-fun ClientsList(clients: List<ClientModel>) {
+fun ClientsList(
+    clients: List<ClientModel>,
+    onEdit: (ClientModel) -> Unit = {},
+    onDelete: (ClientModel) -> Unit = {}
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -37,10 +41,10 @@ fun ClientsList(clients: List<ClientModel>) {
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = { /*TODO edit*/ }) {
+                IconButton(onClick = { onEdit(clients[it]) }) {
                     Icon(imageVector = Icons.Default.Edit, contentDescription = "Edit")
                 }
-                IconButton(onClick = { /*TODO delete*/ }) {
+                IconButton(onClick = { onDelete(clients[it]) }) {
                     Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete")
                 }
             }
