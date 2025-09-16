@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.atypicaltracker.domain.model.local.ClientModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
 import com.example.atypicaltracker.ui.viewmodels.ClientsViewModel
@@ -38,20 +39,26 @@ fun ClientsScreen(
     onNavigationBottomBar: (Any) -> Unit,
     vm: ClientsViewModel = hiltViewModel()
 ) {
+    var bottomSheetState by remember { mutableStateOf<ClientBottomSheetState>(ClientBottomSheetState.None) }
     val state by vm.state.collectAsState()
     val scope = rememberCoroutineScope()
     val snackBarHostState = remember { SnackbarHostState() }
-    var addNewClient by remember { mutableStateOf(false) }
 
-    if (addNewClient) {
-        AddNewClientBottomSheet(
-            onDismiss = { addNewClient = false },
-            onAddClient = {
-                Log.i("ClientsScreen", "Client name: $it")
-                addNewClient = false
-                vm.addClient(it)
-            },
-        )
+    when (bottomSheetState) {
+        is ClientBottomSheetState.Add -> {
+            AddNewClientBottomSheet(
+                onDismiss = { bottomSheetState = ClientBottomSheetState.None },
+                onAddClient = {
+                    Log.i("ClientsScreen", "Client name: $it")
+                    bottomSheetState = ClientBottomSheetState.None
+                    vm.addClient(it)
+                },
+            )
+        }
+        /*todo implementar resto de bottoms sheets clients*/
+        is ClientBottomSheetState.Delete -> {}
+        is ClientBottomSheetState.Edit -> {}
+        ClientBottomSheetState.None -> Unit
     }
 
     Scaffold(
@@ -61,7 +68,7 @@ fun ClientsScreen(
         floatingActionButton = {
             FloatingActionButton(
                 shape = CircleShape,
-                onClick = { addNewClient = true },
+                onClick = { bottomSheetState = ClientBottomSheetState.Add },
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Agregar pedido")
@@ -97,4 +104,11 @@ fun ClientsScreen(
             }
         }
     }
+}
+
+sealed class ClientBottomSheetState {
+    data object None : ClientBottomSheetState()
+    data object Add : ClientBottomSheetState()
+    data class Edit(val client: ClientModel) : ClientBottomSheetState()
+    data class Delete(val client: ClientModel) : ClientBottomSheetState()
 }
