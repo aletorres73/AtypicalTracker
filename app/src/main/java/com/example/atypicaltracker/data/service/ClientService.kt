@@ -63,11 +63,23 @@ class ClientService @Inject constructor(private val db: FirebaseFirestore) {
     suspend fun updateClient(userId: String, client: RemoteResultClientModel): Boolean {
         return try {
             val docRef = clientsCollection(userId).document(client.id)
-            docRef.update("name", client.name).await()
+            docRef.update("RAZON SOCIAL", client.name).await()
             Log.i("ClientService", "Client updated successfully")
             true
         } catch (e: Exception) {
             Log.e("ClientService", "Error updating client", e)
+            false
+        }
+    }
+
+    suspend fun deleteClient(userId: String, clientId: String): Boolean {
+        return try {
+            val docRef = clientsCollection(userId).document(clientId)
+            docRef.delete().await()
+            Log.i("ClientService", "Client deleted successfully")
+            true
+        } catch (e: Exception) {
+            Log.e("ClientService", "Error deleting client", e)
             false
         }
     }

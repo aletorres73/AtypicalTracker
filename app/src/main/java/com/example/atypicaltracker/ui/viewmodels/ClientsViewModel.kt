@@ -110,4 +110,29 @@ class ClientsViewModel @Inject constructor(
             }
         }
     }
+
+    fun updateClient(client: ClientModel) {
+        Log.i("ClientsViewModel", "updateClient id: ${client.id}, value: ${client.name}")
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            if (_state.value.userId != null) {
+                val result = clientRepository.updateClient(_state.value.userId!!, client)
+                when (result) {
+                    true -> {
+                        _state.update { it.copy(error = null, isLoading = false) }
+                        getDataClients(_state.value.userId!!)
+                    }
+
+                    false -> {
+                        _state.update {
+                            it.copy(
+                                error = "Error al actualizar cliente",
+                                isLoading = false
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

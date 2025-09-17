@@ -63,6 +63,9 @@ fun ClientsScreen(
                 onDismiss = { bottomSheetState = ClientBottomSheetState.None },
                 onConfirm = {
                     Log.i("ClientsScreen", "Client name edited: $it")
+                    val client = (bottomSheetState as ClientBottomSheetState.Edit).client
+                    client.name = it
+                    vm.updateClient(client)
                     bottomSheetState = ClientBottomSheetState.None
                 },
             )
