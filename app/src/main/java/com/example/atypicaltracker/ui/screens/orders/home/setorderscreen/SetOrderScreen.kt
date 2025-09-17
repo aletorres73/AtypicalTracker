@@ -165,7 +165,16 @@ fun SetOrderScreen(
                 .padding(padding),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SetClientBottomSheet(isSetClient) { isSetClient = false }
+            SetClientBottomSheet(
+                isSetClient,
+                state.clientList,
+                onDismissRequest = { isSetClient = false },
+                onSelectedClient = {
+                    isSetClient = false
+                    vm.setClient(it)
+                    Log.i("SetOrderScreen", "Client selected: ${it.name}")
+                }
+            )
             SetArticlesBottomSheet(
                 state = state,
                 enabled = isSetArticles,
@@ -193,8 +202,13 @@ fun SetOrderScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Razón Social:")
-                Text(state.newOrder.clientName, fontWeight = FontWeight.SemiBold)
-                IconButton(onClick = { isSetClient = true }) {
+                val name = state.newOrder.clientName
+                val font = if (name == "Seleccionar") FontWeight.Medium else FontWeight.Bold
+                Text(name, fontWeight = font)
+                IconButton(onClick = {
+                    isSetClient = true
+                    vm.getClientList()
+                }) {
                     Icon(Icons.Filled.AddCircleOutline, contentDescription = "add client")
                 }
             }

@@ -2,7 +2,9 @@ package com.example.atypicaltracker.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.atypicaltracker.data.repository.ClientRepository
 import com.example.atypicaltracker.data.repository.UserRepository
+import com.example.atypicaltracker.domain.model.local.ClientModel
 import com.example.atypicaltracker.domain.model.local.CommentModel
 import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
@@ -24,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SetOrderViewModel @Inject constructor(
     private val orderUsesCases: OrdersUseCase,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val clientRepository: ClientRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
@@ -43,7 +46,7 @@ class SetOrderViewModel @Inject constructor(
         val newOrder: OrderModel = OrderModel(
             id = 0,
             clientId = "CP01",
-            clientName = "Cliente Prueba",
+            clientName = "Seleccionar",
             userId = "",
             comments = emptyList(),
             deliveryTime = "",
@@ -54,7 +57,8 @@ class SetOrderViewModel @Inject constructor(
             isFinished = false,
             isPending = true,
         ),
-        val errorMessage: String? = null
+        val errorMessage: String? = null,
+        val clientList: List<ClientModel> = emptyList()
     )
 
     sealed class UiEvent {
@@ -234,6 +238,27 @@ class SetOrderViewModel @Inject constructor(
             }
             getLocalDate()
             getLastId()
+        }
+    }
+
+    fun getClientList() {
+        viewModelScope.launch {
+            if (_state.value.newOrder.userId != "") {
+                val list = clientRepository.getClients(_state.value.newOrder.userId)
+                if (list.isNotEmpty())
+                    _state.update { it.copy(clientList = list) }
+            }
+        }
+    }
+
+    fun setClient(client: ClientModel) {
+        _state.update {
+            it.copy(
+                newOrder = it.newOrder.copy(
+                    clientId = client.id,
+                    clientName = client.name
+                )
+            )
         }
     }
 }
