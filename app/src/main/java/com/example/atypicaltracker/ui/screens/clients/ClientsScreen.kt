@@ -48,10 +48,10 @@ fun ClientsScreen(
             ClientFormBottomSheet(
                 state = bottomSheetState,
                 onDismiss = { bottomSheetState = ClientBottomSheetState.None },
-                onConfirm = {
-                    Log.i("ClientsScreen", "Client name: $it")
+                onConfirm = { clientName ->
+                    Log.i("ClientsScreen", "Client name: $clientName")
+                    vm.addClient(clientName)
                     bottomSheetState = ClientBottomSheetState.None
-                    vm.addClient(it)
                 },
             )
         }

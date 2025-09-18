@@ -83,7 +83,7 @@ fun ClientFormBottomSheet(
                 onValueChange = { clientName = it },
                 placeholder = { Text("Ingrese razón social") },
                 label = { Text(labelText) },
-                maxLines = 1
+                singleLine = true,
             )
             Button(
                 modifier = Modifier.fillMaxWidth(),

@@ -51,12 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.atypicaltracker.domain.entities.OrderStatus
 import com.example.atypicaltracker.domain.model.local.CommentModel
-import com.example.atypicaltracker.domain.model.local.OrderDetailModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.ui.common.LoadingIndicator
 import com.example.atypicaltracker.ui.screens.navigation.NavigationBottomBar
@@ -150,33 +148,6 @@ fun OrdersScreen(
             }
         }
     }
-}
-
-@Preview
-@Composable
-fun OrderDetailPreview() {
-    val order = OrderModel(
-        id = 1,
-        clientId = "C01",
-        clientName = "Cliente prueba",
-        userId = "U01",
-        comments = listOf(CommentModel("Comentario prueba", "05/09/2025")),
-        deliveryTime = "10/10/1992",
-        date = "05/09/2025",
-        orderDetail = (1..5).map {
-            OrderDetailModel(
-                id = "S0$it",
-                article = "monaco",
-                modules = it,
-                color = "negro black"
-            )
-        }.toMutableList(),
-        isComplete = true,
-        inProgress = true,
-        isFinished = false,
-        isPending = false,
-    )
-    OrderDetailBottomSheet(order)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

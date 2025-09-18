@@ -222,8 +222,8 @@ class SetOrderViewModel @Inject constructor(
                 it.copy(
                     newOrder = OrderModel(
                         id = 0,
-                        clientId = "CP01",
-                        clientName = "Cliente Prueba",
+                        clientId = "",
+                        clientName = "Seleccionar",
                         userId = "",
                         comments = emptyList(),
                         deliveryTime = "",

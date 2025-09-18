@@ -50,6 +50,7 @@ class ClientsViewModel @Inject constructor(
 
     private suspend fun getDataClients(userId: String) {
         val clients = clientRepository.getClients(userId)
+        getLastId()
         if (clients.isNotEmpty()) {
             _state.update {
                 it.copy(
@@ -58,7 +59,6 @@ class ClientsViewModel @Inject constructor(
                     error = null
                 )
             }
-            getLastId()
         } else {
             _state.update {
                 it.copy(
@@ -106,6 +106,13 @@ class ClientsViewModel @Inject constructor(
                             )
                         }
                     }
+                }
+            } else {
+                _state.update {
+                    it.copy(
+                        error = "Error al agregar cliente",
+                        isLoading = false
+                    )
                 }
             }
         }
