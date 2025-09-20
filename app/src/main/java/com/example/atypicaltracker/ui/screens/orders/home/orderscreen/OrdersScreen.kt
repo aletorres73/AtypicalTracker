@@ -79,9 +79,11 @@ fun OrdersScreen(
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     if (showOrderDetailBottomSheet) {
-        OrderDetailBottomSheet(state.orderDetailSelected) {
-            showOrderDetailBottomSheet = false
-        }
+        OrderDetailBottomSheet(
+            state.orderDetailSelected,
+            onDismiss = { showOrderDetailBottomSheet = false },
+            onAddComments = { comments -> vm.addComments(comments) }
+        )
     }
 
     Scaffold(
@@ -152,7 +154,11 @@ fun OrdersScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
+fun OrderDetailBottomSheet(
+    order: OrderModel,
+    onDismiss: () -> Unit = {},
+    onAddComments: (List<CommentModel>) -> Unit = {}
+) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
@@ -280,6 +286,7 @@ fun OrderDetailBottomSheet(order: OrderModel, onDismiss: () -> Unit = {}) {
                         if (newComment.isNotBlank()) {
                             comments.add(CommentModel(newComment, formatDate))
                             newComment = ""
+                            onAddComments(comments)
                         }
                     }
                 ) {

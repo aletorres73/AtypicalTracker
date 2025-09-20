@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.entities.OrderStatus
+import com.example.atypicaltracker.domain.model.local.CommentModel
 import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.domain.usescase.OrdersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -75,6 +76,16 @@ class OrdersViewModel @Inject constructor(
             }
         }
 
+    }
+
+    fun addComments(comments: List<CommentModel>) {
+        viewModelScope.launch {
+            val order = _state.value.orderDetailSelected
+            order.comments = comments
+            val result = ordersUseCase.updateOrder(order, order.id.toString())
+            if (result)
+                _state.update { it.copy(orderDetailSelected = it.orderDetailSelected.copy(comments = comments)) }
+        }
     }
 }
 

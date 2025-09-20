@@ -6,6 +6,7 @@ import com.example.atypicaltracker.domain.model.local.OrderModel
 import com.example.atypicaltracker.domain.model.local.StockDetail
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.domain.model.mappers.ordermappers.toOrderModel
+import com.example.atypicaltracker.domain.model.mappers.ordermappers.toOrderRemoteResult
 import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockDetailModel
 import com.example.atypicaltracker.domain.model.mappers.stockmappers.toStockModel
 import com.example.atypicaltracker.domain.model.remote.OrderRemoteResult
@@ -23,10 +24,10 @@ class OrderRepository @Inject constructor(private val service: OrderService) {
         return service.setNewOrder(currentOrder)
     }
 
-    suspend fun updateOrder(order: Map<String, Any>, id: String): Boolean {
+    suspend fun updateOrder(order: OrderModel, id: String): Boolean {
         Log.d("StockRepository", "Updating order: $order")
         Log.d("StockRepository", "New current order: $currentOrder")
-        return service.updateOrder(order, id)
+        return service.updateOrder(order.toOrderRemoteResult(), id)
     }
 
     suspend fun getStock(onSeason: Boolean): List<StockModel> {

@@ -19,5 +19,7 @@ class OrdersUseCase @Inject constructor(
 
     suspend fun getOrders(orderStatus: OrderStatus, userId: String) =
         repository.getOrders(orderStatus.state, orderStatus.value, userId)
+
+    suspend fun updateOrder(order: OrderModel, id: String) = repository.updateOrder(order, id)
 }
 
