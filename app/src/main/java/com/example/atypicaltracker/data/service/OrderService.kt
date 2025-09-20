@@ -117,6 +117,7 @@ class OrderService @Inject constructor(private val db: FirebaseFirestore) {
             val querySnapshot = db.collection(COLLECTION_ORDERS)
                 .whereEqualTo("ID USUARIO", userId)
                 .whereEqualTo(field, value)
+                .orderBy("ID", Query.Direction.DESCENDING)
                 .get()
                 .await()
 
