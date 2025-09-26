@@ -8,17 +8,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,11 @@ fun SetClientBottomSheet(
     onDismissRequest: () -> Unit,
     onSelectedClient: (ClientModel) -> Unit = {}
 ) {
+
+    var clientsList by remember { mutableStateOf(listOf<ClientModel>()) }
+
+    LaunchedEffect(clients) { if (clients.isNotEmpty()) clientsList = clients }
+
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
     if (enabled) {
@@ -56,7 +64,12 @@ fun SetClientBottomSheet(
             var input by remember { mutableStateOf("") }
             OutlinedTextField(
                 value = input,
-                onValueChange = { input = it },
+                onValueChange = {
+                    input = it
+                    clientsList = clients.filter { client ->
+                        client.name.contains(input, ignoreCase = true)
+                    }
+                },
                 label = { Text("Razón Social") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -66,9 +79,23 @@ fun SetClientBottomSheet(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Find client",
                     )
+                },
+                trailingIcon = {
+                    if (input.isNotEmpty()) {
+                        IconButton(onClick = {
+                            input = ""
+                            clientsList = clients
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Clear,
+                                contentDescription = "clear input",
+                            )
+
+                        }
+                    }
                 }
             )
-            ClientList(clients) { onSelectedClient(it) }
+            ClientList(clientsList) { onSelectedClient(it) }
         }
     }
 }
