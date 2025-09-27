@@ -39,5 +39,8 @@ data class OrderRemoteResult(
     var isPending: Boolean = true,
     @get:PropertyName("ID USUARIO")
     @set:PropertyName("ID USUARIO")
-    var userId: String = ""
+    var userId: String = "",
+    @get:PropertyName("NOMBRE USUARIO")
+    @set:PropertyName("NOMBRE USUARIO")
+    var userName: String = ""
 )

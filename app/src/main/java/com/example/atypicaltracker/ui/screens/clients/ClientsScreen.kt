@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.clients
 
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -36,12 +37,17 @@ import kotlinx.coroutines.launch
 @Composable
 fun ClientsScreen(
     onNavigationBottomBar: (Any) -> Unit,
-    vm: ClientsViewModel = hiltViewModel()
+    vm: ClientsViewModel = hiltViewModel(),
+    onBackHandler: () -> Unit
 ) {
     var bottomSheetState by remember { mutableStateOf<ClientBottomSheetState>(ClientBottomSheetState.None) }
     val state by vm.state.collectAsState()
     val scope = rememberCoroutineScope()
     val snackBarHostState = remember { SnackbarHostState() }
+
+    BackHandler {
+        onBackHandler()
+    }
 
     when (bottomSheetState) {
         is ClientBottomSheetState.Add -> {

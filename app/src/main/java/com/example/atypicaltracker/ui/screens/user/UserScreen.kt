@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.screens.user
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -27,9 +28,13 @@ fun UserScreen(
     userEmail: String,
     vm: UsersViewModel = hiltViewModel(),
     onNavigationBottomBar: (Any) -> Unit,
+    onBackHandler: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
         vm.init(userEmail)
+    }
+    BackHandler {
+        onBackHandler()
     }
 
     val state = vm.state.collectAsState()

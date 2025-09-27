@@ -48,6 +48,7 @@ class SetOrderViewModel @Inject constructor(
             clientId = "CP01",
             clientName = "Seleccionar",
             userId = "",
+            userName = "",
             comments = emptyList(),
             deliveryTime = "",
             date = "",
@@ -79,7 +80,12 @@ class SetOrderViewModel @Inject constructor(
             userRepository.user.collect { user ->
                 if (user != null) {
                     _state.update {
-                        it.copy(newOrder = it.newOrder.copy(userId = user.userId))
+                        it.copy(
+                            newOrder = it.newOrder.copy(
+                                userId = user.userId,
+                                userName = "${user.name} ${user.lastName}"
+                            )
+                        )
                     }
                 }
             }
@@ -209,7 +215,6 @@ class SetOrderViewModel @Inject constructor(
                 val result = orderUsesCases.sendOrder(updatedOrder)
                 if (result) {
                     _event.emit(UiEvent.OrderSent("Pedido N° ${_state.value.newOrder.id} enviado"))
-//                    resetOrder()
                 } else
                     _event.emit(UiEvent.ShowError("Error al enviar la orden"))
             } else {
@@ -236,11 +241,13 @@ class SetOrderViewModel @Inject constructor(
                         inProgress = false,
                         isFinished = false,
                         isPending = true,
+                        userName = ""
                     )
                 )
             }
             getLocalDate()
             getLastId()
+            getUser()
         }
     }
 

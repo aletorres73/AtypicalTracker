@@ -41,6 +41,7 @@ class OrdersViewModel @Inject constructor(
             inProgress = false,
             isFinished = false,
             isPending = false,
+            userName = ""
         ),
         val errorMessage: String? = null,
         val userId: String = ""

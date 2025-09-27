@@ -1,6 +1,7 @@
 package com.example.atypicaltracker.ui.screens.orders.home.orderscreen
 
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ fun OrdersScreen(
     vm: OrdersViewModel = hiltViewModel(),
     onNavigation: (Any) -> Unit = {},
     onSetNewOrderClick: () -> Unit = {},
+    onBackHandler: () -> Unit,
 ) {
     val state by vm.state.collectAsState()
     var showOrderDetailBottomSheet by remember { mutableStateOf(false) }
@@ -57,6 +59,8 @@ fun OrdersScreen(
             onAddComments = { comments -> vm.addComments(comments) }
         )
     }
+
+    BackHandler { onBackHandler() }
 
     Scaffold(
         topBar = {

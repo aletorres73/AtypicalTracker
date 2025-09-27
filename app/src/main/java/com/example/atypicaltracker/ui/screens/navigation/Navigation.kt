@@ -30,9 +30,14 @@ import kotlinx.coroutines.delay
 @Composable
 fun Navigation(activity: Activity, modifier: Modifier) {
     val navController = rememberNavController()
-    var isOnSeason by rememberSaveable { mutableStateOf(false) }
     var userEmail by rememberSaveable { mutableStateOf("") }
     var isShowingOverlay by rememberSaveable { mutableStateOf(false) }
+    var isBackHandlePressed by rememberSaveable { mutableStateOf(false) }
+
+    if (isBackHandlePressed) {
+        isBackHandlePressed = false
+        activity.finish()
+    }
 
     NavHost(
         modifier = modifier,
@@ -73,7 +78,8 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                         route, navController, userEmail,
                         isShowingOverlay
                     )
-                }
+                },
+                onBackHandler = { isBackHandlePressed = true }
             )
         }
 
@@ -87,7 +93,8 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                         navController,
                         userEmail,
                     )
-                }
+                },
+                onBackHandler = { isBackHandlePressed = true }
             )
         }
 
@@ -96,6 +103,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                 onNavigationBottomBar = { route ->
                     navigationBottomBar(route, navController, userEmail)
                 },
+                onBackHandler = { isBackHandlePressed = true }
             )
         }
 
@@ -116,6 +124,7 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                 onNavigation = { route ->
                     navigationBottomBar(route, navController, userEmail)
                 },
+                onBackHandler = { isBackHandlePressed = true }
             )
         }
 
@@ -133,15 +142,6 @@ fun Navigation(activity: Activity, modifier: Modifier) {
                     popUpTo(NavLogin) { inclusive = true }
                 }
             }
-
-            /*
-                        composable<PdfPreview> {
-                            PdfScreen(isOnSeason) {
-                                navController.popBackStack()
-                            }
-                        }
-            */
-
         }
 
     }

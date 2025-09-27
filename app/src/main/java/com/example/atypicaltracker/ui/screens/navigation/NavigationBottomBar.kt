@@ -63,7 +63,7 @@ fun NavigationIcons(
     description: String,
     onClickNavigationIcon: () -> Unit
 ) {
-    IconButton(onClick = { onClickNavigationIcon() }, modifier = Modifier.size(64.dp)) {
+    IconButton(onClick = { onClickNavigationIcon() }, modifier = Modifier.size(80.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(imageVector = icon, contentDescription = description)
             Text(text = description, style = MaterialTheme.typography.labelSmall)

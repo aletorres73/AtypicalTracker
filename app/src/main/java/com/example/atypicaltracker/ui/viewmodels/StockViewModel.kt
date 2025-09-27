@@ -12,8 +12,8 @@ import com.example.atypicaltracker.data.repository.StockRepository
 import com.example.atypicaltracker.data.repository.UserRepository
 import com.example.atypicaltracker.domain.model.local.StockModel
 import com.example.atypicaltracker.domain.model.local.Users
-import com.example.atypicaltracker.domain.model.mappers.clientmappers.nextClientId
 import com.example.atypicaltracker.domain.model.mappers.usersmappers.isIncomplete
+import com.example.atypicaltracker.domain.model.mappers.usersmappers.nextUserId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -173,7 +173,7 @@ class StockViewModel @Inject constructor(
         userRepository.getLastUserID()
         userRepository.lastUserID.collect { lastId ->
             if (lastId != null) {
-                state = state.copy(lastId = lastId.nextClientId())
+                state = state.copy(lastId = lastId.nextUserId())
             }
         }
     }

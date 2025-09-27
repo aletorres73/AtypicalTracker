@@ -33,7 +33,8 @@ fun OrderModel.toOrderRemoteResult() = OrderRemoteResult(
     inProgress = inProgress,
     isFinished = isFinished,
     isPending = isPending,
-    userId = userId
+    userId = userId,
+    userName = userName
 )
 
 fun OrderRemoteResult.toOrderModel() = OrderModel(
@@ -48,7 +49,6 @@ fun OrderRemoteResult.toOrderModel() = OrderModel(
     inProgress = inProgress,
     isFinished = isFinished,
     isPending = isPending,
-    userId = userId
-
-
+    userId = userId,
+    userName = userName
 )

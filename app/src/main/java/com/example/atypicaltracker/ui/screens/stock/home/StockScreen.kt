@@ -1,5 +1,6 @@
 package com.example.atypicaltracker.ui.screens.stock.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,19 +38,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun StockScreen(
     onStockClick: (String) -> Unit,
-//    onPdfGeneratorClick: (Boolean) -> Unit,
     onLogOutConfirm: () -> Unit,
     email: String,
     blockBottomBarNavigation: (Boolean) -> Unit,
     onNavigation: (Any) -> Unit,
-    vm: StockViewModel = hiltViewModel()
+    vm: StockViewModel = hiltViewModel(),
+    onBackHandler: () -> Unit
 ) {
     val state = vm.state
     val event by vm.event.collectAsState()
     val query = state.query
     val isSearchBarVisible = state.isSearchBarVisible
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-//    var showOverlay by remember { mutableStateOf(false) }
     var completeDataUser by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -67,6 +67,8 @@ fun StockScreen(
             icon = Icons.AutoMirrored.Filled.Logout
         )
     }
+
+    BackHandler { onBackHandler() }
 
     CompleteDataUserBottomSheet(
         lastId = state.lastId,
