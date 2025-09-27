@@ -188,12 +188,15 @@ class SetOrderViewModel @Inject constructor(
 
     fun checkOrderEmpty() = _state.value.newOrder.orderDetail.isEmpty()
 
+    private fun String.isNotSelected() = this != "Seleccionar"
+
     fun checkOrder(comment: String) {
         if (comment.isNotEmpty()) saveComments(comment)
 
         val isValid = _state.value.newOrder.orderDetail.isNotEmpty() &&
                 _state.value.newOrder.clientId.isNotEmpty() &&
                 _state.value.newOrder.clientName.isNotEmpty() &&
+                _state.value.newOrder.clientName.isNotSelected() &&
                 _state.value.newOrder.userId.isNotEmpty()
 
         _state.update { it.copy(newOrder = it.newOrder.copy(isComplete = isValid)) }

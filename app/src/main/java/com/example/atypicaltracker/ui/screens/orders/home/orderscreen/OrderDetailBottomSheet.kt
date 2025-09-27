@@ -156,7 +156,7 @@ fun OrderDetailBottomSheet(
                             .padding(vertical = 8.dp, horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val cellStyle = MaterialTheme.typography.bodyMedium
+                        val cellStyle = MaterialTheme.typography.bodySmall
                         Text(detail.article, style = cellStyle, modifier = Modifier.weight(1f))
                         Text(detail.color, style = cellStyle, modifier = Modifier.weight(1f))
                         Text(

@@ -265,7 +265,7 @@ fun SetOrderScreen(
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val styleText = MaterialTheme.typography.bodyMedium
+                        val styleText = MaterialTheme.typography.bodySmall
                         Text(item.article, style = styleText, modifier = Modifier.weight(1f))
                         Text(item.color, style = styleText, modifier = Modifier.weight(1f))
                         Text(
