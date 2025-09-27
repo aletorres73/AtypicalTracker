@@ -8,14 +8,16 @@ import com.example.atypicaltracker.domain.model.remote.OrderRemoteResult
 fun OrderDetailModel.toOrderDetailRemoteResult() = OrderDetailRemoteResult(
     id = id,
     article = article,
-    quantity = modules,
+    quantity = quantity,
+    modules = modules,
     color = color,
 )
 
 fun OrderDetailRemoteResult.toOrderDetailModel() = OrderDetailModel(
     id = id,
     article = article,
-    modules = quantity,
+    modules = modules,
+    quantity = quantity,
     color = color,
 )
 

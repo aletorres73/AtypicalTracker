@@ -33,7 +33,7 @@ fun SetModuleDetail(
     state: SetOrderViewModel.UiState,
     articleSelected: Int,
     colorSelected: String,
-    dataOrderDetail: (color: String, article: String, modules: Int) -> Unit,
+    dataOrderDetail: (color: String, article: String, modules: Int, quantitty: Int) -> Unit,
     isExistingModules: (Boolean) -> Unit
 ) {
     val articleList = state.articlesList[articleSelected]
@@ -118,6 +118,6 @@ fun SetModuleDetail(
 
     // Llamada segura y eficiente
     LaunchedEffect(modules) {
-        dataOrderDetail(colorSelected, articleList.name, modules)
+        dataOrderDetail(colorSelected, articleList.name, modules, totalPairs)
     }
 }

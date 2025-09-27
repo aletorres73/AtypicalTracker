@@ -14,6 +14,9 @@ data class OrderDetailRemoteResult(
     @get:PropertyName("CANTIDAD")
     @set:PropertyName("CANTIDAD")
     var quantity: Int = 0,
+    @get:PropertyName("MODULOS")
+    @set:PropertyName("MODULOS")
+    var modules: Int = 0,
     @get:PropertyName("COLOR")
     @set:PropertyName("COLOR")
     var color: String = "",

@@ -241,6 +241,8 @@ fun SetArticlesBottomSheet(
                             var articleName by remember { mutableStateOf("") }
                             var articleColor by remember { mutableStateOf("") }
                             var modulesSet by remember { mutableIntStateOf(0) }
+                            var quantitySet by remember { mutableIntStateOf(0) }
+
                             var isExistingModules by remember { mutableStateOf(false) }
                             idSelected = state.detailList[stockSelected].idStock
 
@@ -248,10 +250,11 @@ fun SetArticlesBottomSheet(
                                 state,
                                 articleSelected,
                                 colorSelected = state.detailList[stockSelected].color,
-                                dataOrderDetail = { color, article, modules ->
+                                dataOrderDetail = { color, article, modules, quantity ->
                                     articleColor = color
                                     articleName = article
                                     modulesSet = modules
+                                    quantitySet = quantity
                                 },
                                 isExistingModules = { isExistingModules = it },
                             )
@@ -263,7 +266,8 @@ fun SetArticlesBottomSheet(
                                             id = idSelected,
                                             article = articleName,
                                             modules = modulesSet,
-                                            color = articleColor
+                                            color = articleColor,
+                                            quantity = quantitySet
                                         )
                                     )
                                 },
