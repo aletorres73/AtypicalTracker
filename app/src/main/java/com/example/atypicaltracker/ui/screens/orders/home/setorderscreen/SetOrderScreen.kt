@@ -111,6 +111,16 @@ fun SetOrderScreen(
                         )
                     }
                 }
+
+                is SetOrderViewModel.UiEvent.CommentEmpty -> {
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            event.message,
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Short
+                        )
+                    }
+                }
             }
             Log.d("SetOrderScreen", "Event: $event")
             Log.d("SetOrderScreen", "Order: ${state.newOrder}")
@@ -290,8 +300,17 @@ fun SetOrderScreen(
 
 
             HorizontalDivider(color = AtypicalTheme.colorScheme.surfaceVariant)
+            Spacer(Modifier.size(16.dp))
 
             // Comentarios
+            Text(
+                text = "Indicar la siguiente información: \n" +
+                        "* Tipo de facturación ( cta 1, cta 2 o % de facturación)\n" +
+                        "* Descuento comercial ( Si aplica en la facturacion)",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(pad)
+            )
+
             OutlinedTextField(
                 value = comments,
                 onValueChange = { comments = it },

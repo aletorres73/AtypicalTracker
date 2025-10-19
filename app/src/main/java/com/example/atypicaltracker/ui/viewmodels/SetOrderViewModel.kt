@@ -66,6 +66,7 @@ class SetOrderViewModel @Inject constructor(
         data class OrderSent(val message: String) : UiEvent()
         data class OrderInProgress(val message: String) : UiEvent()
         data class ShowError(val message: String) : UiEvent()
+        data class CommentEmpty(val message: String) : UiEvent()
     }
 
     init {
@@ -197,30 +198,42 @@ class SetOrderViewModel @Inject constructor(
     private fun String.isNotSelected() = this != "Seleccionar"
 
     fun checkOrder(comment: String) {
-        if (comment.isNotEmpty()) saveComments(comment)
-
-        val isValid = _state.value.newOrder.orderDetail.isNotEmpty() &&
-                _state.value.newOrder.clientId.isNotEmpty() &&
-                _state.value.newOrder.clientName.isNotEmpty() &&
-                _state.value.newOrder.clientName.isNotSelected() &&
-                _state.value.newOrder.userId.isNotEmpty()
-
-        _state.update { it.copy(newOrder = it.newOrder.copy(isComplete = isValid)) }
-
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-            val updatedOrder = _state.value.newOrder
-            if (isValid) {
-                _event.emit(UiEvent.OrderInProgress("Enviando pedido..."))
-                val result = orderUsesCases.sendOrder(updatedOrder)
-                if (result) {
-                    _event.emit(UiEvent.OrderSent("Pedido N° ${_state.value.newOrder.id} enviado"))
-                } else
-                    _event.emit(UiEvent.ShowError("Error al enviar la orden"))
-            } else {
-                _event.emit(UiEvent.ShowError("Pedido incompleto"))
+            val order = _state.value.newOrder
+            val isCommentEmpty = comment.isEmpty()
+
+            val isValid = order.orderDetail.isNotEmpty() &&
+                    order.clientId.isNotEmpty() &&
+                    order.clientName.isNotEmpty() &&
+                    order.clientName.isNotSelected() &&
+                    order.userId.isNotEmpty()
+
+            _state.update { it.copy(newOrder = it.newOrder.copy(isComplete = isValid)) }
+
+            if (isCommentEmpty) {
+                _event.emit(UiEvent.CommentEmpty("Indique la información importante."))
+                return@launch
             }
+
+            if (!isValid) {
+                _event.emit(UiEvent.ShowError("Pedido incompleto"))
+                return@launch
+            }
+
             _state.update { it.copy(isLoading = true) }
+            _event.emit(UiEvent.OrderInProgress("Enviando pedido..."))
+
+            saveComments(comment)
+            val result = orderUsesCases.sendOrder(order)
+
+            if (!result) {
+                _event.emit(UiEvent.ShowError("Error al enviar la orden"))
+                _state.update { it.copy(isLoading = false) }
+                return@launch
+            }
+
+            _event.emit(UiEvent.OrderSent("Pedido N° ${order.id} enviado"))
+            _state.update { it.copy(isLoading = false) }
         }
     }
 
