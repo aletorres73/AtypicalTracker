@@ -224,6 +224,7 @@ class SetOrderViewModel @Inject constructor(
             _event.emit(UiEvent.OrderInProgress("Enviando pedido..."))
 
             saveComments(comment)
+            order.comments = _state.value.newOrder.comments
             val result = orderUsesCases.sendOrder(order)
 
             if (!result) {

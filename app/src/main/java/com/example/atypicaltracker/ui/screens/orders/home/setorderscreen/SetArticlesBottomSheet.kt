@@ -72,6 +72,8 @@ fun SetArticlesBottomSheet(
     var stockSelected by remember { mutableIntStateOf(0) }
     var idSelected by remember { mutableStateOf("") }
 
+    val itemChips = state.filteredList.ifEmpty { state.articlesList }
+
     if (enabled) {
         ModalBottomSheet(
             modifier = Modifier.fillMaxSize(),
@@ -140,7 +142,7 @@ fun SetArticlesBottomSheet(
                     .padding(horizontal = contentPadding),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                itemsIndexed(state.articlesList, key = null) { index, item ->
+                itemsIndexed(itemChips, key = null) { index, item ->
                     InputChip(
                         selected = item.name == state.currentNameArticle,
                         onClick = {
@@ -191,7 +193,7 @@ fun SetArticlesBottomSheet(
                             )
                         }
                     }
-                    if (state.detailList.isNotEmpty() && stockSelected < state.detailList.size) {
+                    if (itemChips.isNotEmpty() && stockSelected < state.detailList.size) {
                         val item = state.detailList[stockSelected]
                         Text(
                             item.color,
